@@ -1,0 +1,57 @@
+name: Build the macOS Bluetooth helper into a release
+on:
+  workflow_dispatch:
+    inputs:
+      base_version:
+        description: Existing release whose package is reused
+        required: true
+        default: "0.1.12-preview"
+      version:
+        description: New version label
+        required: true
+        default: "0.1.13-preview"
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and self-test the helper
+        run: |
+          mkdir -p out
+          plutil -lint helper-macos/Info.plist
+          swiftc -O -o out/welcome-bluetooth helper-macos/welcome-bluetooth.swift \
+            -framework IOBluetooth -framework Foundation \
+            -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker helper-macos/Info.plist
+          out/welcome-bluetooth --selftest
+      - name: Swap the helper into the existing package
+        env:
+          BASE: ${{ inputs.base_version }}
+          NEW: ${{ inputs.version }}
+        run: |
+          set -e
+          url="https://github.com/${{ github.repository }}/releases/download/v$BASE"
+          old="welcome-local-$BASE-macos-arm64"; new="welcome-local-$NEW-macos-arm64"
+          curl -fsSL -O "$url/$old.tar.gz" -O "$url/$old.tar.gz.sha256"
+          shasum -a 256 -c "$old.tar.gz.sha256"
+          tar -xzf "$old.tar.gz"
+          mv "$old" "$new"
+          cp out/welcome-bluetooth "$new/bin/welcome-bluetooth"
+          chmod 0755 "$new/bin/welcome-bluetooth"
+          codesign --force -s - "$new/bin/welcome-bluetooth"
+          printf '%s\n' "$NEW" > "$new/VERSION"
+          printf '%s\n' "app from $BASE; Bluetooth helper from ${{ github.sha }}" > "$new/SOURCE_REVISION"
+          tar -czf "$new.tar.gz" "$new"
+          shasum -a 256 "$new.tar.gz" > "$new.tar.gz.sha256"
+          ls -l "$new.tar.gz"
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEW: ${{ inputs.version }}
+        run: |
+          gh release create "v$NEW" --prerelease --title "$NEW" \
+            --notes "Mac (Apple Silicon): Bluetooth helper lists this Mac's Wi-Fi networks itself and waits properly for the camera's first message, with timing in the log. The rest of the app is the previous release." \
+            "welcome-local-$NEW-macos-arm64.tar.gz" "welcome-local-$NEW-macos-arm64.tar.gz.sha256"

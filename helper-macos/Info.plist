@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleIdentifier</key><string>local.welcome.bluetooth</string>
+  <key>CFBundleName</key><string>Welcome Bluetooth</string>
+  <key>CFBundleVersion</key><string>1</string>
+  <key>NSBluetoothAlwaysUsageDescription</key><string>Welcome uses Bluetooth only to set up your camera's Wi-Fi.</string>
+  <key>NSBluetoothPeripheralUsageDescription</key><string>Welcome uses Bluetooth only to set up your camera's Wi-Fi.</string>
+</dict></plist>
