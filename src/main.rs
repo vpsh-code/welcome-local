@@ -938,7 +938,7 @@ fn apple_enable(path: &Path, name: &str) -> Result<()> {
     );
     save(&apple, &b, &cfg)?;
     println!(
-        "Experimental Apple accessory prepared. Start or restart the separate Apple service in setup mode, then run apple-home-qr {name}."
+        "Apple accessory prepared. Show its setup code with: apple-home-qr {name} (or ./pair.sh --apple {name} to do everything)."
     );
     Ok(())
 }
@@ -968,6 +968,159 @@ fn setup_uri(category: u64, pin: &str, id: &str) -> Result<String> {
     let payload = (category << 31) | (2u64 << 27) | n;
     Ok(format!("X-HM://{:0>9}{id}", base36(payload)))
 }
+// SHA-512 (FIPS 180-4), only to derive the HomeKit setup ID exactly as the pinned engine does
+// (`calcSetupID`): no extra dependency for one hash of a short name.
+fn sha512(data: &[u8]) -> [u8; 64] {
+    const K: [u64; 80] = [
+        0x428a2f98d728ae22,
+        0x7137449123ef65cd,
+        0xb5c0fbcfec4d3b2f,
+        0xe9b5dba58189dbbc,
+        0x3956c25bf348b538,
+        0x59f111f1b605d019,
+        0x923f82a4af194f9b,
+        0xab1c5ed5da6d8118,
+        0xd807aa98a3030242,
+        0x12835b0145706fbe,
+        0x243185be4ee4b28c,
+        0x550c7dc3d5ffb4e2,
+        0x72be5d74f27b896f,
+        0x80deb1fe3b1696b1,
+        0x9bdc06a725c71235,
+        0xc19bf174cf692694,
+        0xe49b69c19ef14ad2,
+        0xefbe4786384f25e3,
+        0x0fc19dc68b8cd5b5,
+        0x240ca1cc77ac9c65,
+        0x2de92c6f592b0275,
+        0x4a7484aa6ea6e483,
+        0x5cb0a9dcbd41fbd4,
+        0x76f988da831153b5,
+        0x983e5152ee66dfab,
+        0xa831c66d2db43210,
+        0xb00327c898fb213f,
+        0xbf597fc7beef0ee4,
+        0xc6e00bf33da88fc2,
+        0xd5a79147930aa725,
+        0x06ca6351e003826f,
+        0x142929670a0e6e70,
+        0x27b70a8546d22ffc,
+        0x2e1b21385c26c926,
+        0x4d2c6dfc5ac42aed,
+        0x53380d139d95b3df,
+        0x650a73548baf63de,
+        0x766a0abb3c77b2a8,
+        0x81c2c92e47edaee6,
+        0x92722c851482353b,
+        0xa2bfe8a14cf10364,
+        0xa81a664bbc423001,
+        0xc24b8b70d0f89791,
+        0xc76c51a30654be30,
+        0xd192e819d6ef5218,
+        0xd69906245565a910,
+        0xf40e35855771202a,
+        0x106aa07032bbd1b8,
+        0x19a4c116b8d2d0c8,
+        0x1e376c085141ab53,
+        0x2748774cdf8eeb99,
+        0x34b0bcb5e19b48a8,
+        0x391c0cb3c5c95a63,
+        0x4ed8aa4ae3418acb,
+        0x5b9cca4f7763e373,
+        0x682e6ff3d6b2b8a3,
+        0x748f82ee5defb2fc,
+        0x78a5636f43172f60,
+        0x84c87814a1f0ab72,
+        0x8cc702081a6439ec,
+        0x90befffa23631e28,
+        0xa4506cebde82bde9,
+        0xbef9a3f7b2c67915,
+        0xc67178f2e372532b,
+        0xca273eceea26619c,
+        0xd186b8c721c0c207,
+        0xeada7dd6cde0eb1e,
+        0xf57d4f7fee6ed178,
+        0x06f067aa72176fba,
+        0x0a637dc5a2c898a6,
+        0x113f9804bef90dae,
+        0x1b710b35131c471b,
+        0x28db77f523047d84,
+        0x32caab7b40c72493,
+        0x3c9ebe0a15c9bebc,
+        0x431d67c49c100d4c,
+        0x4cc5d4becb3e42b6,
+        0x597f299cfc657e2a,
+        0x5fcb6fab3ad6faec,
+        0x6c44198c4a475817,
+    ];
+    let mut h: [u64; 8] = [
+        0x6a09e667f3bcc908,
+        0xbb67ae8584caa73b,
+        0x3c6ef372fe94f82b,
+        0xa54ff53a5f1d36f1,
+        0x510e527fade682d1,
+        0x9b05688c2b3e6c1f,
+        0x1f83d9abfb41bd6b,
+        0x5be0cd19137e2179,
+    ];
+    let mut msg = data.to_vec();
+    msg.push(0x80);
+    while msg.len() % 128 != 112 {
+        msg.push(0);
+    }
+    msg.extend_from_slice(&((data.len() as u128) * 8).to_be_bytes());
+    for block in msg.chunks_exact(128) {
+        let mut w = [0u64; 80];
+        for (i, c) in block.chunks_exact(8).enumerate() {
+            w[i] = u64::from_be_bytes(c.try_into().expect("8 bytes"));
+        }
+        for i in 16..80 {
+            let s0 = w[i - 15].rotate_right(1) ^ w[i - 15].rotate_right(8) ^ (w[i - 15] >> 7);
+            let s1 = w[i - 2].rotate_right(19) ^ w[i - 2].rotate_right(61) ^ (w[i - 2] >> 6);
+            w[i] = w[i - 16]
+                .wrapping_add(s0)
+                .wrapping_add(w[i - 7])
+                .wrapping_add(s1);
+        }
+        let [mut a, mut b, mut c, mut d, mut e, mut f, mut g, mut hh] = h;
+        for i in 0..80 {
+            let s1 = e.rotate_right(14) ^ e.rotate_right(18) ^ e.rotate_right(41);
+            let ch = (e & f) ^ (!e & g);
+            let t1 = hh
+                .wrapping_add(s1)
+                .wrapping_add(ch)
+                .wrapping_add(K[i])
+                .wrapping_add(w[i]);
+            let s0 = a.rotate_right(28) ^ a.rotate_right(34) ^ a.rotate_right(39);
+            let maj = (a & b) ^ (a & c) ^ (b & c);
+            let t2 = s0.wrapping_add(maj);
+            hh = g;
+            g = f;
+            f = e;
+            e = d.wrapping_add(t1);
+            d = c;
+            c = b;
+            b = a;
+            a = t1.wrapping_add(t2);
+        }
+        for (x, y) in h.iter_mut().zip([a, b, c, d, e, f, g, hh]) {
+            *x = x.wrapping_add(y);
+        }
+    }
+    let mut out = [0u8; 64];
+    for (i, v) in h.iter().enumerate() {
+        out[i * 8..i * 8 + 8].copy_from_slice(&v.to_be_bytes());
+    }
+    out
+}
+/// The engine derives the HomeKit setup ID from the accessory's stream name alone.
+fn setup_id_for(stream: &str) -> String {
+    let h = sha512(stream.as_bytes());
+    format!("{:02X}{:02X}", h[44], h[46])
+}
+/// The pairing code is computed from `apple.yaml` (PIN, accessory name, category), so it needs no
+/// running service and still works once the service is published (its API then only answers the
+/// pairing paths). An accessory already paired with a Home has no valid code.
 fn apple_qr_data(path: &Path, name: &str) -> Result<(String, String)> {
     check_name(name)?;
     let sibling = path.with_file_name("apple.yaml");
@@ -978,70 +1131,67 @@ fn apple_qr_data(path: &Path, name: &str) -> Result<(String, String)> {
     };
     let (_, cfg) = load(&apple)?;
     let stream = format!("{name}_enhanced");
-    if !get_map(&cfg, "homekit")?.contains_key(key(&stream)) {
-        return Err(error("Accessory not configured"));
+    let acc = get_map(&cfg, "homekit")?
+        .get(key(&stream))
+        .ok_or_else(|| error("Accessory not configured"))?;
+    if acc
+        .get("pairings")
+        .and_then(Value::as_sequence)
+        .is_some_and(|p| !p.is_empty())
+    {
+        return Err(error(
+            "Already added to a Home: no setup code applies. Remove the accessory in the Home app, then reset it here.",
+        ));
     }
+    let pin = normalized_pin(
+        acc.get("pin")
+            .and_then(Value::as_str)
+            .ok_or_else(|| error("No setup PIN for this accessory"))?,
+    )?;
+    let cat = match acc.get("category_id") {
+        None => 17,
+        Some(v) => v
+            .as_u64()
+            .or_else(|| v.as_str()?.parse().ok())
+            .ok_or_else(|| error("Missing category ID"))?,
+    };
+    let id = setup_id_for(&stream);
+    let uri = setup_uri(cat, &pin, &id)?;
+    let obj = serde_json::json!({"setup_code": pin, "setup_id": id, "category_id": cat});
     let cache = path.with_file_name(format!("apple-qr-{name}.json"));
-    let j = if let Ok(api) = local_api(&cfg) {
-        let j = get_json_at(&api, &format!("/api/homekit?id={stream}"))?;
-        let obj = serde_json::json!({"setup_code":j.get("setup_code"),"setup_id":j.get("setup_id"),"category_id":j.get("category_id")});
-        let p = obj
-            .get("setup_code")
-            .and_then(Json::as_str)
-            .ok_or_else(|| {
-                error("No Apple Home setup code; check service restart or existing pairing")
-            })?;
-        let id = obj
-            .get("setup_id")
-            .and_then(Json::as_str)
-            .ok_or_else(|| error("Missing setup ID"))?;
-        let cat = obj
-            .get("category_id")
-            .and_then(|v| v.as_u64().or_else(|| v.as_str()?.parse().ok()))
-            .ok_or_else(|| error("Missing category ID"))?;
-        setup_uri(cat, p, id)?;
-        if cache.exists() {
-            let m = fs::symlink_metadata(&cache)?;
-            if !m.is_file() || m.permissions().mode() & 0o077 != 0 {
-                return Err(error("QR metadata must be private"));
-            }
-            let old: Json = serde_json::from_slice(&fs::read(&cache)?)
-                .map_err(|_| error("Invalid saved QR data"))?;
-            if old != obj {
-                return Err(error(
-                    "Accessory identity changed; existing QR metadata preserved",
-                ));
-            }
-        } else {
-            let mut f = OpenOptions::new()
-                .write(true)
-                .create_new(true)
-                .mode(0o600)
-                .open(&cache)?;
-            f.write_all(serde_json::to_string(&obj)?.as_bytes())?;
-            f.sync_all()?;
-        }
-        obj
-    } else {
+    if cache.exists() {
         let m = fs::symlink_metadata(&cache)?;
         if !m.is_file() || m.permissions().mode() & 0o077 != 0 {
             return Err(error("QR metadata must be private"));
         }
-        serde_json::from_slice(&fs::read(cache)?).map_err(|_| error("Invalid saved QR data"))?
-    };
-    let p = j
-        .get("setup_code")
-        .and_then(Json::as_str)
-        .ok_or_else(|| error("Missing setup code"))?;
-    let id = j
-        .get("setup_id")
-        .and_then(Json::as_str)
-        .ok_or_else(|| error("Missing setup ID"))?;
-    let cat = j
-        .get("category_id")
-        .and_then(|v| v.as_u64().or_else(|| v.as_str()?.parse().ok()))
-        .ok_or_else(|| error("Missing category ID"))?;
-    Ok((setup_uri(cat, p, id)?, p.to_owned()))
+        let old: Json = serde_json::from_slice(&fs::read(&cache)?)
+            .map_err(|_| error("Invalid saved QR data"))?;
+        let same = old
+            .get("setup_code")
+            .and_then(Json::as_str)
+            .and_then(|p| normalized_pin(p).ok())
+            .as_deref()
+            == Some(pin.as_str())
+            && old.get("setup_id") == obj.get("setup_id")
+            && old
+                .get("category_id")
+                .and_then(|v| v.as_u64().or_else(|| v.as_str()?.parse().ok()))
+                == Some(cat);
+        if !same {
+            return Err(error(
+                "Accessory identity changed; existing QR metadata preserved",
+            ));
+        }
+    } else {
+        let mut f = OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .mode(0o600)
+            .open(&cache)?;
+        f.write_all(serde_json::to_string(&obj)?.as_bytes())?;
+        f.sync_all()?;
+    }
+    Ok((uri, format!("{}-{}-{}", &pin[..3], &pin[3..5], &pin[5..])))
 }
 
 /// Single-engine Apple Home accessory (native mode). Adds a HomeKit accessory entry
@@ -1105,6 +1255,18 @@ fn apple_qr(path: &Path, name: &str) -> Result<()> {
 fn apple_publish(path: &Path) -> Result<()> {
     let apple = path.with_file_name("apple.yaml");
     let (b, mut cfg) = load(&apple)?;
+    // Run twice, nothing changes: already published means a LAN listener with only the pairing paths.
+    if let Some(port) = cfg["api"]["listen"]
+        .as_str()
+        .and_then(|l| l.strip_prefix(':'))
+        .and_then(|p| p.parse::<u16>().ok())
+        && cfg["api"]["allow_paths"]
+            .as_sequence()
+            .is_some_and(|p| p.len() == 2)
+    {
+        println!("Already prepared for the LAN (port {port}, pairing paths only).");
+        return Ok(());
+    }
     let port = listen_port(&cfg, "api", "127.0.0.1:")?;
     let cameras = get_map(&cfg, "homekit")?;
     if cameras.is_empty() {
@@ -1525,6 +1687,19 @@ mod tests {
         assert!(setup_uri(17, "bad", "ABCD").is_err());
     }
     #[test]
+    fn sha512_matches_the_standard_vectors() {
+        let h = |d: &[u8]| hex(&sha512(d))[..32].to_owned();
+        assert_eq!(h(b"abc"), "ddaf35a193617abacc417349ae204131");
+        assert_eq!(h(&[b'a'; 200]), "4b11459c33f52a22ee8236782714c150");
+        assert_eq!(h(&[b'a'; 112]).len(), 32); // padding boundary must not panic
+    }
+    #[test]
+    fn setup_id_matches_the_engine() {
+        // Values from the engine's calcSetupID (sha512 bytes 44 and 46 of the stream name).
+        assert_eq!(setup_id_for("entrance_enhanced"), "F0B2");
+        assert_eq!(setup_id_for("room_enhanced"), "C110");
+    }
+    #[test]
     fn audio() {
         assert!(enhanced("entrance").contains("#video=copy#audio=opus#raw=-af"));
         assert!(FILTER.contains("/opt/netatmo-welcome-local/libdeep_filter_ladspa.so"));
@@ -1713,4 +1888,48 @@ mod null_section_tests {
             .is_err()
         );
     }
+}
+
+#[cfg(test)]
+#[test]
+fn apple_qr_is_computed_offline_and_refuses_a_paired_accessory() {
+    let dir = std::env::temp_dir().join(format!(
+        "netatmo-apple-qr-{}-{}",
+        std::process::id(),
+        hex(&random_bytes::<8>().unwrap())
+    ));
+    initialise(&dir).unwrap();
+    let path = dir.join("go2rtc.yaml");
+    let (old, mut cfg) = load(&path).unwrap();
+    get_map_mut(&mut cfg, "streams")
+        .unwrap()
+        .insert(key("room_local"), key("rtsp://192.0.2.10:8556/room"));
+    save(&path, &old, &cfg).unwrap();
+    apple_enable(&path, "room").unwrap();
+    // No service is running: the code still comes from the file.
+    let (uri, code) = apple_qr_data(&path, "room").unwrap();
+    assert!(uri.starts_with("X-HM://") && uri.ends_with("C110") && uri.len() == 20);
+    assert_eq!(code.len(), 10);
+    // Same answer again (and the saved copy must agree), also after publishing.
+    assert_eq!(apple_qr_data(&path, "room").unwrap().0, uri);
+    apple_publish(&path).unwrap();
+    apple_publish(&path).unwrap(); // idempotent
+    assert_eq!(apple_qr_data(&path, "room").unwrap().0, uri);
+    assert!(apple_qr_data(&path, "other").is_err());
+    // Once a Home has paired, the engine records it and there is no code to show.
+    let apple = path.with_file_name("apple.yaml");
+    let (b, mut a) = load(&apple).unwrap();
+    get_map_mut(&mut a, "homekit")
+        .unwrap()
+        .get_mut(key("room_enhanced"))
+        .unwrap()
+        .as_mapping_mut()
+        .unwrap()
+        .insert(
+            key("pairings"),
+            Value::Sequence(vec![key("client_id=x&client_public=y&permissions=1")]),
+        );
+    save(&apple, &b, &a).unwrap();
+    assert!(apple_qr_data(&path, "room").is_err());
+    fs::remove_dir_all(dir).unwrap();
 }

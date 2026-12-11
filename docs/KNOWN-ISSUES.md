@@ -171,7 +171,8 @@ explicit request. Physical acceptance and Rust build remain pending.
 ## 2026-12-11 additions
 
 - **Apple Home (native).** Needs a separate HAP-only endpoint; the single-engine
-  route is disabled. The QR route exists in the old Docker-preview backend only.
+  route is disabled. The QR now comes from the CLI (`apple-home-qr`, `./pair.sh --apple`),
+  computed from `apple.yaml`; the native web page still has no Apple Home panel.
 - **Frigate from another host.** RTSP listens on loopback. Network sharing with
   an authenticated listener is not implemented; its interaction with the
   enhancement pipeline's loopback RTSP is untested.

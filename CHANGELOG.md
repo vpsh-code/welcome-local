@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Apple Home: `./pair.sh --apple NAME` adds a paired camera to the iPhone Home app with one command (Linux/Docker): prepares it, asks before opening the pairing port, starts the Apple service, checks from the network side that only pairing answers, and prints the QR code. The QR (`apple-home-qr`) is now computed from the saved setup instead of asking a running service, so it works in setup and published mode; it refuses once a Home has paired. `apple-home-publish` can be run twice safely. The setup ID matches the engine's and the camera's advertised setup hash.
 - Public repository now holds the full source: controller, page, engine patches, audio filter sources, both Bluetooth helpers and build scripts, with a Mac build workflow on public runners. `scripts/make-public-source.sh` assembles it and refuses to finish if a personal string or secret is found.
 - New public README with diagrams, plain-language problem statement, command reference and contributor guide.
 - Mac: the Welcome app icon is shipped as a ready-made `.icns` (no macOS tools needed at install time).

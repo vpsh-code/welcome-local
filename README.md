@@ -69,6 +69,7 @@ With a Bluetooth adapter, add `--wifi` and it does the Wi-Fi setup first (`./pai
 | `./pair.sh --release NAME` | 🔓 Ask the camera to forget Welcome (keys backed up first), so it can be paired again. |
 | `./pair.sh --list` | 📋 The cameras in Welcome, and the cameras seen on the network (unpaired, in Welcome, or paired to something else). |
 | `./pair.sh --release NAME --force` | Remove the entry **without asking the camera** (it was reset, is off or is gone). Keys are backed up first. |
+| `./pair.sh --apple NAME` | 🍎 Add a paired camera to the Apple Home app: prints a QR code to scan with the iPhone (Linux/Docker, [details](#-add-a-camera-to-apple-home)). |
 | `./pair.sh --update` | 🔄 Update Welcome and these scripts. |
 | `./pair.sh --yes` | Skip the "are you sure?" questions (never the PIN). |
 
@@ -86,6 +87,24 @@ docker compose -f compose.yaml -f compose.frigate.yaml up -d
 Paste what it prints into Frigate's `config.yml` and restart Frigate. 🔒 A small forwarder listens **only** on the Docker bridge, so nothing is opened on your network. On a desktop, the page's **Frigate** panel shows the same lines with a Copy button. 🔁 Lost them? `./pair.sh --show`.
 
 ⏳ Frigate on a *different* machine needs a login on the stream. Not built yet.
+
+## 🍎 Add a camera to Apple Home
+
+The camera must already be paired with Welcome. Then, on the Linux computer that runs Welcome:
+
+```sh
+./pair.sh --apple door
+```
+
+It prepares the camera for Apple Home (once), asks before it opens the pairing port (1986) on your home network, starts the small Apple service and prints a **QR code** in the terminal. On the iPhone, on the same network: **Home → + → Add Accessory**, scan the code (or **Enter Code Manually** and type the 8-digit code printed under it).
+
+- 🔒 The code is worked out from the saved setup, so it needs no running service and appears in no log. Treat it like a password: anyone with it can add the camera to *their* Home until you add it. After the iPhone has added the camera, the code no longer applies and the command says so.
+- 🛡 Only the pairing steps are answered on the network. Before it prints the code, the script asks the port from this computer's own address and stops the Apple service if anything else answers.
+- ⚠️ Port 1986 busy (for example an older Apple Home service)? It says so and changes nothing.
+- 🔁 Run it again any time before pairing: it shows the same code. `./pair.sh --yes --apple door` skips the question.
+- Behind the scenes: `netatmo-local apple-home-enable door`, `apple-home-qr door` (prints the QR from the saved setup) and `apple-home-publish` (idempotent), plus `docker compose --profile apple up -d apple`.
+
+This is **experimental** and Linux/Docker only for now. The web page has no Apple Home panel yet, and Apple Home does not work away from home ([see below](#-what-works)).
 
 ## 🔄 Update
 
@@ -153,7 +172,7 @@ Three things must cross between the networks. A guest or "client isolation" sett
 | `repair` | Add a missing enhanced stream without re-pairing. |
 | `status`, `doctor` | Configured cameras (no keys) / config and engine check. |
 | `check-updates`, `versions` | Upstream release data / pinned versions. |
-| `apple-home-enable`, `apple-home-qr`, `apple-home-publish` | Experimental Apple Home sharing. |
+| `apple-home-enable NAME`, `apple-home-qr NAME`, `apple-home-publish` | Experimental Apple Home sharing. `apple-home-qr` prints the QR from the saved setup (no service needed). `./pair.sh --apple NAME` runs all of it. |
 | `--data-dir DIR` | Which data folder (any command). |
 
 | Setting | Meaning |

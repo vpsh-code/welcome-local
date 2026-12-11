@@ -17,11 +17,13 @@
 #                                   are backed up first). It can then be paired again.
 #   ./pair.sh --release NAME --force   remove the entry without asking the camera (it was reset, is off or gone)
 #   ./pair.sh --update              update Welcome and these scripts to the newest version (same as ./update.sh)
+#   ./pair.sh --apple NAME          add camera NAME to the Apple Home app: shows the QR code to scan with the iPhone
+#                                   (Linux/Docker; asks before it opens the pairing port on your network)
 #   ./pair.sh --yes                 skip the "are you sure?" questions (never the PIN)
 # Environment: WELCOME_NAME (container name; found automatically), BRIDGE_IP (the Docker address Frigate
 #   uses to reach Welcome; found automatically), WELCOME_NATIVE_BIN (Mac: the program's path)
 set -euo pipefail
-force=""; cam=""; ip=""; mode=pair; wifi=no; imp=""; from=""; stream=""; rel=""; yes=""
+force=""; cam=""; ip=""; mode=pair; wifi=no; imp=""; from=""; stream=""; rel=""; yes=""; ap=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --name) cam=${2:?--name needs a name}; shift 2 ;;
@@ -33,11 +35,12 @@ while [ $# -gt 0 ]; do
     --from) from=${2:?--from needs a file}; shift 2 ;;
     --stream) stream=${2:?--stream needs a key}; shift 2 ;;
     --release) mode=release; rel=${2:?--release needs a camera name}; shift 2 ;;
+    --apple) mode=apple; ap=${2:?--apple needs a camera name}; shift 2 ;;
     --force) force=--force; shift ;;
     --yes|-y) yes=--yes; shift ;;
     --no-restart) shift ;;   # kept so older instructions still work; the app restarts itself
     --update) shift; exec "$(dirname -- "$0")/update.sh" "$@" ;;
-    --help|-h) sed -n '2,21p' "$0"; exit 0 ;;
+    --help|-h) sed -n '2,/^set -/{/^set -/!p}' "$0"; exit 0 ;;
     *) echo "Unknown option: $1 (try --help)"; exit 2 ;;
   esac
 done
@@ -86,6 +89,53 @@ case "$mode" in
     else
       nl "${args[@]}" --from "$from" $yes
     fi ;;
+  apple)
+    [ "$piped" = yes ] || { echo "Apple Home from the terminal needs the Docker install (Linux) for now."; exit 1; }
+    # 1. The accessory (made once) and its setup code. The code is computed from the saved setup,
+    #    so no service has to be running, and it is never written to a log.
+    try_qr() { out=$(tty=-i; nl apple-home-qr "$ap" 2>&1); }
+    if ! try_qr; then
+      case "$out" in *"Already added"*) echo "$out"; exit 1 ;; esac
+      first=$out
+      if ! made=$(tty=-i; nl apple-home-enable "$ap" 2>&1); then echo "$first"; echo "$made"; exit 1; fi
+      try_qr || { echo "$out"; exit 1; }
+    fi
+    # 2. The Apple service (a second container) must answer the iPhone on the network.
+    dir=$(cd "$(dirname -- "$0")" && pwd)
+    aport=${APPLE_PORT:-1986}
+    comp() { (cd "$dir" && "$engine" compose --profile apple "$@"); }
+    if [ -z "$(comp ps -q apple 2>/dev/null)" ] && command -v ss >/dev/null && ss -ltn "sport = :$aport" | grep -q LISTEN; then
+      echo "Port $aport is already used by another program (maybe an older Apple Home service). See: ss -ltnp | grep :$aport"
+      echo "Stop that one, or free the port, then run this again. Nothing was changed on your network."
+      exit 1
+    fi
+    if [ -z "$yes" ]; then
+      echo "To let the iPhone add '$ap', Welcome opens its pairing port ($aport) on your home network."
+      echo "It answers only the pairing steps of Apple Home; everything else on that port is refused."
+      read -r -p "Continue? [y/N] " a; [ "$a" = y ] || [ "$a" = Y ] || { echo "Nothing changed."; exit 0; }
+    fi
+    nl apple-home-publish
+    comp up -d apple >/dev/null
+    comp restart apple >/dev/null
+    # 3. Prove from this computer's network address that only pairing is reachable. Otherwise stop.
+    lan=$(hostname -I 2>/dev/null | awk '{print $1}')
+    if command -v curl >/dev/null && [ -n "$lan" ]; then
+      sleep 3
+      code=$(curl -s -o /dev/null -m 5 -w '%{http_code}' "http://$lan:$aport/api/config" || true)
+      case "$code" in
+        404) ;;
+        000) echo "The Apple service did not answer on $lan:$aport. Look at: $engine ps -a | grep apple   and   $engine logs --tail 30 <that container>"; exit 1 ;;
+        *) comp stop apple >/dev/null; echo "The Apple service answered ($code) to more than pairing. It was stopped. Nothing is exposed."; exit 1 ;;
+      esac
+    else
+      echo "(Could not check from the network side: curl or the address is missing. Check that http://<this-computer>:$aport/api/config returns 404.)"
+    fi
+    echo
+    printf '%s\n' "$out"
+    echo
+    echo "On the iPhone: Home app > + > Add Accessory > scan the code above (or Enter Code Manually)."
+    echo "The iPhone and this computer must be on the same network. After it is added the code is no longer valid."
+    echo "Keep the code private: anyone with it can add the camera to their Home until you add it." ;;
   pair)
     [ -t 0 ] || { echo "Run this in a terminal: you type the PIN (and the Wi-Fi password with --wifi) here."; exit 1; }
     wait=()
