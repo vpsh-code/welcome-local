@@ -85,15 +85,15 @@ Paste what it prints into Frigate's `config.yml` and restart Frigate. 🔒 A sma
 
 ## ✅ What works
 
-| | 🐧 Linux | 🍎 Apple Silicon | 🪟 Windows |
-|---|---|---|---|
-| Camera on a cable | ✅ | ✅ | soon |
-| Wi-Fi setup over Bluetooth | ✅ | ✅ | soon |
-| Live video and sound | ✅ | ✅ | soon |
-| Enhanced (noise-reduced) audio | ✅ | ✅ | soon |
-| Camera on another network | ✅ with [router rules](#-camera-on-another-network) | ✅ | soon |
+| | 🐧 Linux | 🍎 Apple Silicon |
+|---|---|---|
+| Camera on a cable | ✅ | ✅ |
+| Wi-Fi setup over Bluetooth | ✅ | ✅ |
+| Live video and sound | ✅ | ✅ |
+| Enhanced (noise-reduced) audio | ✅ | ✅ |
+| Camera on another network | ✅ with [router rules](#-camera-on-another-network) | ✅ |
 
-🚫 No Intel Macs.
+🚫 No Intel Macs and no Windows.
 
 **❌ Not working yet:** Apple Home **over WireGuard** (away from home). It works on the home network. Through a tunnel, the TCP link works but the HomeKit video session never completes. We tried two WireGuard setups and several mDNS approaches. Evidence: [docs/RESEARCH-HOMEKIT-VPN.md](docs/RESEARCH-HOMEKIT-VPN.md). Found the missing piece? Tell us.
 
@@ -172,7 +172,7 @@ scripts/build-df-plugin.sh out.so        # the audio filter
 
 🍎 Mac builds run on GitHub's free runners: **Actions → "macOS native build" → Run workflow**. `docs/` has the feature list, known problems and an engineering history that records failed experiments, so nobody repeats them.
 
-💡 Good first ideas: enter a camera's address by hand, a Windows port, USB onboarding, a pairing page you can open from your phone, a login for Frigate on another machine.
+💡 Good first ideas: enter a camera's address by hand, USB onboarding, a pairing page you can open from your phone, a login for Frigate on another machine.
 
 ## 📄 Licence and credits
 

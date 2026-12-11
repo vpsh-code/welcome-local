@@ -30,7 +30,7 @@ name=${WELCOME_NAME:-welcome-local}
 state=${XDG_STATE_HOME:-$HOME/.local/state}/welcome-local
 runtime=${XDG_RUNTIME_DIR:-/tmp/welcome-$(id -u)}/welcome-bluetooth
 os=$(uname -s)
-case "$os" in Darwin) osname=macOS ;; MINGW*|MSYS*|CYGWIN*) osname=Windows ;; *) osname=$os ;; esac
+case "$os" in Darwin) osname=macOS ;; *) osname=$os ;; esac
 say() { printf '%s\n' "$*"; }
 
 # ---------------------------------------------------------------------------------------------

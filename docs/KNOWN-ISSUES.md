@@ -179,7 +179,7 @@ explicit request. Physical acceptance and Rust build remain pending.
   its relation to the red LED is unconfirmed.
 - **GUI v2.** Add flow, error taxonomy, subnet check, Wi-Fi/Bluetooth screens and
   verified animations are missing or untested on hardware.
-- **Docker Desktop (macOS/Windows).** SRTP return path, Apple mDNS and Bluetooth
+- **Docker Desktop (macOS).** SRTP return path, Apple mDNS and Bluetooth
   are untested; a host companion is designed only (docs/DESIGN-ONBOARDING-V2.md).
 - **Temporary router rule** `TEMP welcome-local test SRTP entrance to thinkpad`
   remains for the Ethernet test camera and must be removed after testing.
@@ -218,11 +218,11 @@ explicit request. Physical acceptance and Rust build remain pending.
 - The DeepFilterNet plugin dependency tree contains unmaintained crates without a fixed upgrade.
 - Podman support (install.sh, stop.sh) is untested on macOS.
 
-## macOS and Windows: container route does not work (found 2026-12-11)
+## macOS: container route does not work (found 2026-12-11)
 
 - First Mac trial: `install.sh` started the container but `http://127.0.0.1:1987/` refused the connection. Docker Desktop and Podman run containers in a Linux VM; "host networking" attaches to the VM, not the Mac, so the loopback page, mDNS discovery and the camera's SRTP return to UDP 8443 do not reach the Mac. Cause confirmed from the code (page, RTSP and API bind 127.0.0.1) and the Docker Desktop model; not yet traced on the Mac itself.
 - `install.sh` now checks the page is reachable and says plainly that this OS is unsupported instead of reporting success.
-- Direction: a native macOS (and later Windows) build, which also gives Bluetooth access. Network access from other devices (iPad) needs an opt-in listen address plus an authenticated video path; the go2rtc API is unauthenticated and must not be exposed on the LAN.
+- Direction: a native macOS build, which also gives Bluetooth access. Network access from other devices (iPad) needs an opt-in listen address plus an authenticated video path; the go2rtc API is unauthenticated and must not be exposed on the LAN.
 
 ## macOS preview (2026-12-11)
 

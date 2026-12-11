@@ -1,6 +1,6 @@
 # Design principles
 
-One set of rules for every screen on Linux, macOS and Windows. A change that breaks one of these is a bug.
+One set of rules for every screen on Linux and macOS. A change that breaks one of these is a bug.
 
 ## How it feels
 

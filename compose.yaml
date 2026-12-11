@@ -1,4 +1,4 @@
-# docker compose up -d              network-cable setup (works on Linux, macOS, Windows)
+# docker compose up -d              network-cable setup (works on Linux and macOS)
 # docker compose -f compose.yaml -f compose.bluetooth.yaml up -d   adds Wi-Fi setup over
 #                                   Bluetooth on Linux (start the Bluetooth helper first)
 # Then open http://127.0.0.1:1987/. The named volume survives container replacement

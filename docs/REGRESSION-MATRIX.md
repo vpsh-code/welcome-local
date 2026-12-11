@@ -7,26 +7,26 @@ Legend:
 - PART: partial or synthetic evidence.
 - TODO: not verified.
 
-| Acceptance test | Linux native | Linux OCI | macOS native | macOS OCI | Windows OCI |
-|---|---|---|---|---|---|
-| Clean installation | PART | HIST | TODO | TODO | TODO |
-| Automatic service startup | PASS | HIST | TODO | TODO | TODO |
-| Ethernet camera discovery | PASS | HIST | TODO | TODO | TODO |
-| Original sticker PIN pairing | PASS | HIST | TODO | TODO | TODO |
-| Actual original video playback | FAIL | HIST | TODO | TODO | TODO |
-| Enhanced video and audio | FAIL | HIST | TODO | TODO | TODO |
-| Monitoring-light On/Off | FAIL | HIST | TODO | TODO | TODO |
-| Frigate RTSP integration | TODO | HIST | TODO | TODO | TODO |
-| Apple Home QR and playback | TODO | HIST | TODO | TODO | TODO |
-| Restart preserves pairing | TODO | HIST | TODO | TODO | TODO |
-| Safe disconnect and re-pair | TODO | PART | TODO | TODO | TODO |
-| Failed pairing recovery | PART | TODO | TODO | TODO | TODO |
-| Multi-camera playback | TODO | HIST | TODO | TODO | TODO |
-| PIN retention and visibility | TODO | TODO | TODO | TODO | TODO |
-| Credential backup and restore | TODO | TODO | TODO | TODO | TODO |
-| Thirty-minute playback | TODO | HIST | TODO | TODO | TODO |
-| Wi-Fi provisioning | TODO | TODO | TODO | TODO | TODO |
-| No Netatmo account dependency | PASS | HIST | TODO | TODO | TODO |
+| Acceptance test | Linux native | Linux OCI | macOS native | macOS OCI |
+|---|---|---|---|---|
+| Clean installation | PART | HIST | TODO | TODO |
+| Automatic service startup | PASS | HIST | TODO | TODO |
+| Ethernet camera discovery | PASS | HIST | TODO | TODO |
+| Original sticker PIN pairing | PASS | HIST | TODO | TODO |
+| Actual original video playback | FAIL | HIST | TODO | TODO |
+| Enhanced video and audio | FAIL | HIST | TODO | TODO |
+| Monitoring-light On/Off | FAIL | HIST | TODO | TODO |
+| Frigate RTSP integration | TODO | HIST | TODO | TODO |
+| Apple Home QR and playback | TODO | HIST | TODO | TODO |
+| Restart preserves pairing | TODO | HIST | TODO | TODO |
+| Safe disconnect and re-pair | TODO | PART | TODO | TODO |
+| Failed pairing recovery | PART | TODO | TODO | TODO |
+| Multi-camera playback | TODO | HIST | TODO | TODO |
+| PIN retention and visibility | TODO | TODO | TODO | TODO |
+| Credential backup and restore | TODO | TODO | TODO | TODO |
+| Thirty-minute playback | TODO | HIST | TODO | TODO |
+| Wi-Fi provisioning | TODO | TODO | TODO | TODO |
+| No Netatmo account dependency | PASS | HIST | TODO | TODO |
 
 ## 2026-12-10 — AMD64 packaging smoke checkpoint
 
@@ -42,7 +42,7 @@ Legend:
 | Decoded synthetic H.264 frames | FAIL | Known startup PPS synchronization issue reproduced |
 | DEB/RPM/standalone package metadata | PASS | AMD64 artifacts built; no host installation |
 | Native package upgrade/uninstall preservation | TODO | Not exercised end-to-end |
-| macOS/Windows Docker Desktop discovery and media | TODO | Documentation only |
+| macOS Docker Desktop discovery and media | TODO | Documentation only |
 | ARM64 builds and validation | TODO | No cross-toolchains/QEMU available |
 
 These are private testbed packaging results. They do not satisfy physical,

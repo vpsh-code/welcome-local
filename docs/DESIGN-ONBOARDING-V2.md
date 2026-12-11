@@ -7,7 +7,7 @@ Evidence classes follow AGENTS.md: source, unit, synthetic, physical.
 
 1. A camera goes from "plugged in" to "playing in Frigate / Apple Home" with
    almost no reading.
-2. Same product on Linux, macOS and Windows hosts, installed as one Docker
+2. Same product on Linux and macOS hosts, installed as one Docker
    image (target ≤ 50 MB image; ≤ 25,000,000 bytes application payload remains
    the engineering gate).
 3. Failures name the actual stage. No generic "setup failed".
@@ -52,7 +52,7 @@ Host networking, as today. mDNS and SRTP work natively. Bluetooth through the
 existing host helper socket until the companion replaces it. No companion
 needed for the Ethernet path.
 
-### 3.2 macOS and Windows (Docker Desktop)
+### 3.2 macOS (Docker Desktop)
 No host networking and no Bluetooth. Three consequences, each an explicit risk:
 
 1. **Discovery.** The container cannot see LAN mDNS. The companion browses and
@@ -73,8 +73,7 @@ controller on first run (token shown only in the local GUI, never in logs).
 Operations: `host.info`, `mdns.browse`, `mdns.advertise`, `bt.scan`,
 `bt.sdp`, `bt.provision`. Credentials are sent over the loopback channel to
 the companion and are never written to disk or logs.
-Windows: Winsock RFCOMM. macOS: IOBluetooth (Objective-C shim). Both need
-physical tests the maintainer will run (macOS available; Windows borrowed).
+macOS: IOBluetooth (Objective-C shim). Needs physical tests the maintainer will run.
 Companion size budget: ≤ 6 MB each, counted outside the 25 MB image payload
 and reported separately.
 
@@ -161,7 +160,6 @@ try. Footprint changes get regression-matrix lines.
 | Synthetic | fake camera for pair/verify; companion protocol with scripted peers |
 | Physical, Linux (ThinkPad) | Ethernet → pair → verified media → light → Frigate URL reachable → Apple Home QR scans on iPhone |
 | Physical, macOS | companion + Docker Desktop: discovery, SRTP return path, Apple accessory mDNS |
-| Physical, Windows | same, plus Bluetooth RFCOMM |
 | Physical, Wi-Fi (disposable `disposable-net` SSID) | Bluetooth → scan → join → DHCP → pair |
 | Negative | wrong PIN, wrong password, no DHCP, unplug mid-setup, cancel, restart, previously paired recovery |
 
@@ -174,10 +172,9 @@ observed.
    Frigate, light, subnet check). Apple Home routes + QR.
 2. Companion protocol + macOS Ethernet path (discovery, return path, Apple
    mDNS).
-3. Windows Ethernet path.
-4. Bluetooth/Wi-Fi in the companion (macOS, Windows) and Linux helper
+3. Bluetooth/Wi-Fi in the companion (macOS) and Linux helper
    replacement.
-5. Animations with verified evidence; polish; footprint pass.
+4. Animations with verified evidence; polish; footprint pass.
 
 ## 10. Open items
 

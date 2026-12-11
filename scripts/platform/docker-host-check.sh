@@ -27,10 +27,6 @@ case "$os" in
   report 'Multicast discovery' 'Docker Desktop Linux VM networking can limit LAN multicast; verify camera discovery from the container'
   report 'USB passthrough' 'Docker Desktop does not automatically pass host USB devices into Linux containers'
   report 'Bluetooth provisioning' 'not supported by the current Linux container interface; use Ethernet onboarding or existing credentials';;
- MINGW*|MSYS*|CYGWIN*|Windows_NT)
-  report 'Multicast discovery' 'Docker Desktop VM networking can limit LAN multicast; verify camera discovery from the container'
-  report 'USB passthrough' 'not available to Linux containers by default'
-  report 'Bluetooth provisioning' 'not supported by the current Linux container interface; use Ethernet onboarding or existing credentials';;
  *) report 'Multicast discovery' 'platform-specific; verify mDNS delivery into Linux container'; report 'USB passthrough' 'platform-specific; not assumed'; report 'Bluetooth provisioning' 'not exposed by the current Docker deployment';;
 esac
 report 'Supported onboarding' 'camera Ethernet + DHCP + local HomeKit discovery + physical setup PIN'

@@ -42,7 +42,6 @@ support across every platform.
 | F035 | Bluetooth Wi-Fi provisioning | Research required |
 | F036 | macOS native installation | Planned |
 | F037 | macOS Docker installation | Acceptance pending |
-| F038 | Windows Docker installation | Installation guidance added; Docker Desktop discovery/media acceptance pending |
 | F039 | Linux native installation | AMD64 DEB, RPM and standalone artifacts built; install lifecycle acceptance pending |
 | F040 | Linux OCI installation | AMD64 scratch-runtime image passed Docker Engine startup/API and persistence smoke; camera playback acceptance pending |
 | F041 | Camera rename and lifecycle management | Acceptance pending |

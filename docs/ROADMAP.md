@@ -25,7 +25,6 @@
 - [x] Linux AMD64 Docker image and Docker-loadable archive; camera playback acceptance remains pending.
 - Apple Silicon macOS DMG.
 - macOS Docker Desktop installation guidance; discovery and media acceptance pending.
-- Windows Docker Desktop installation guidance; discovery and media acceptance pending.
 - Release security, provenance and reproducibility.
 - ARM64 packages and native validation.
 
@@ -63,4 +62,4 @@ onboarding GUI integration and fresh-pairing validation.
 See TESTBED-CLI.md for the proposed command interface.
 
 ## Supported platforms (decision 2026-12-11)
-Linux and Apple Silicon Macs only. Intel Macs are no longer built or supported. Windows comes later.
+Linux and Apple Silicon Macs only. Intel Macs and Windows are not built or supported.

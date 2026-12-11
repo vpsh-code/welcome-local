@@ -754,3 +754,10 @@ The first terminal Wi-Fi client was Python on the host. It was replaced by `neta
 so Linux and Mac share one implementation and neither needs Python: on Linux it runs in the container and
 reaches the host helper through the socket the installer already mounts; on a Mac it is the native binary
 talking to the Mac helper. The helper protocol (one JSON line: scan, wifi-scan, join) was not changed.
+
+## 2026-12-11 — Windows removed from scope (owner decision)
+Windows is no longer planned. Supported platforms are Linux and Apple Silicon Macs. Removed: the Windows
+column of the acceptance matrix, the Windows Docker installation feature row (F038), roadmap and design-doc
+plans, installer and host-check branches for Windows shells, and the public README's Windows column and idea.
+Kept on purpose: licence records for dependency crates whose names contain "windows", upstream patch text,
+a Tauri configuration key, and the record of a static inspection of the vendor's own Windows installer.

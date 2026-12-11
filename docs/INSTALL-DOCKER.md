@@ -1,6 +1,6 @@
 # Docker installation and host support
 
-This is a private AMD64 testbed preview. The Linux container runs the shared Linux application and media engine. Docker Desktop for macOS and Windows runs that Linux container inside a managed VM; host networking, multicast and physical device access differ from native Linux. A successful container start does not prove that the camera can be discovered or that media plays.
+This is a private AMD64 testbed preview. The Linux container runs the shared Linux application and media engine. Docker Desktop for macOS runs that Linux container inside a managed VM; host networking, multicast and physical device access differ from native Linux. A successful container start does not prove that the camera can be discovered or that media plays.
 
 ## Check the host
 
@@ -12,7 +12,7 @@ bash scripts/platform/docker-host-check.sh
 
 On Linux, Docker host networking may deliver mDNS on the selected host interface. On Docker Desktop, Linux container networking passes through a VM, so multicast discovery may not reach the camera LAN. The helper does not change firewall or Docker permissions. Confirm camera discovery from the application before attempting pairing.
 
-The current container has no supported Bluetooth provisioning adapter on any host. On Linux, device nodes and BlueZ visibility are reported as diagnostics; that does not imply the container can use Bluetooth. macOS and Windows Docker Desktop do not automatically provide USB or Bluetooth hardware to Linux containers. No privileged mode or Docker socket mount is required or recommended.
+The current container has no supported Bluetooth provisioning adapter on any host. On Linux, device nodes and BlueZ visibility are reported as diagnostics; that does not imply the container can use Bluetooth. macOS Docker Desktop does not automatically provide USB or Bluetooth hardware to Linux containers. No privileged mode or Docker socket mount is required or recommended.
 
 Ethernet uses DHCP and HomeKit discovery. Use the physical setup PIN for a new pairing or select an existing authorized connection. Bluetooth and USB remain unavailable for credential submission.
 
@@ -35,11 +35,11 @@ Open the loopback address in the logs and enter the key after the private link's
 
 For headless service deployments, pass `main` after the image name. Use the separate `apple` mode only with an existing Apple configuration.
 
-## macOS and Windows Docker Desktop
+## macOS Docker Desktop
 
-The same Linux image can run on Docker Desktop only when an image exists for the host CPU architecture. This private preview prioritizes AMD64; check the published artifact manifest before using Apple Silicon or Windows on ARM. Docker Desktop's VM networking may not forward multicast discovery. A bridged or host network configuration available on native Linux is not generally equivalent on Docker Desktop. The required discovery and media path has not been validated on these platforms.
+The same Linux image can run on Docker Desktop only when an image exists for the host CPU architecture. This private preview prioritizes AMD64; check the published artifact manifest before using Apple Silicon. Docker Desktop's VM networking may not forward multicast discovery. A bridged or host network configuration available on native Linux is not generally equivalent on Docker Desktop. The required discovery and media path has not been validated on these platforms.
 
-Mount an absolute host directory as the persistent data path using the syntax accepted by the installed Docker Compose version. Create it first and restrict access to the current user where the host filesystem permits. Do not assume Linux numeric UID/GID mapping controls macOS or Windows file ownership. Do not mount USB devices, Bluetooth adapters or the Docker socket. Use camera Ethernet and existing authorized credentials only; successful pairing, discovery and playback remain platform acceptance tests.
+Mount an absolute host directory as the persistent data path using the syntax accepted by the installed Docker Compose version. Create it first and restrict access to the current user where the host filesystem permits. Do not assume Linux numeric UID/GID mapping controls macOS file ownership. Do not mount USB devices, Bluetooth adapters or the Docker socket. Use camera Ethernet and existing authorized credentials only; successful pairing, discovery and playback remain platform acceptance tests.
 
 ## Acceptance limits
 
