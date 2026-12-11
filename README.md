@@ -22,6 +22,10 @@ Add a camera with **+**, choose how it connects and follow the screen.
 
 Prefer Docker Compose on Linux? `docker compose up -d`, then open <http://127.0.0.1:1987/>. For Wi-Fi setup over Bluetooth, start `python3 helper/bluetooth-helper.py "$XDG_RUNTIME_DIR/welcome-bluetooth"` and add `-f compose.yaml -f compose.bluetooth.yaml`.
 
+## Something not working?
+
+Run `./doctor.sh`. It checks, in plain words: the app's recent log, whether this computer sees your cameras, what the app itself found, and whether this computer can reach each camera (and why not). Its output has no keys, PINs or passwords, so it is safe to paste into a report. `./doctor.sh network` runs one check only (`log`, `network`, `app`, `blocker`).
+
 ## What works
 
 | | Linux | macOS | Windows |
