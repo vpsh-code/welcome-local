@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 # Stop Welcome Local and the Bluetooth helper started by install.sh.
 set -euo pipefail
+if [ "$(uname -s)" = Darwin ] && [ -f "$HOME/Library/LaunchAgents/local.welcome.app.plist" ]; then
+  launchctl bootout "gui/$(id -u)" "$HOME/Library/LaunchAgents/local.welcome.app.plist" >/dev/null 2>&1 || true
+  echo "Stopped. It starts again when you open Welcome from Applications or log in."
+  exit 0
+fi
 name=${WELCOME_NAME:-welcome-local}
 state=${XDG_STATE_HOME:-$HOME/.local/state}/welcome-local
 engine=${WELCOME_ENGINE:-$(command -v docker || command -v podman)}

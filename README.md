@@ -6,36 +6,39 @@ Set up and watch a Netatmo Welcome camera **without the Netatmo cloud or app**. 
 
 ## Try it
 
-1. Install and start [Docker](https://docs.docker.com/get-docker/) or [Podman](https://podman.io/) (on a Mac: `podman machine start`).
-2. The installer downloads the app image from the GitHub container registry (`ghcr.io/vpsh-code/welcome-local:preview`). Docker or Podman both work. Without internet, put `welcome-local-image-*.tar.gz` in this folder instead.
-3. Run:
+**Mac** (Apple Silicon or Intel):
 
-   ```
-   ./install.sh
-   ```
+```
+git clone https://github.com/vpsh-code/welcome-local
+cd welcome-local
+./install.sh
+```
 
-   Your browser opens. Press **+**, choose how the camera connects, and follow the screen.
+The installer shows what it will do and asks first. It downloads the Welcome app (about 10 MB), checks its checksum, adds **Welcome** to your Applications folder and opens it in your browser. It runs only on your Mac. No Docker is needed. `./stop.sh` stops it and `./install.sh --uninstall` removes it. Your cameras are kept.
 
-`./stop.sh` stops everything. Your cameras are kept in a Docker volume, so running `./install.sh` again brings them back.
+**Linux:** install [Docker](https://docs.docker.com/get-docker/) or [Podman](https://podman.io/), then run `./install.sh`. It downloads the app image from `ghcr.io/vpsh-code/welcome-local:preview`. Without internet, put `welcome-local-image-*.tar.gz` in the folder instead.
 
-Prefer Docker Compose? `docker compose up -d`, then open <http://127.0.0.1:1987/>. For Wi-Fi setup over Bluetooth on Linux, start `python3 helper/bluetooth-helper.py "$XDG_RUNTIME_DIR/welcome-bluetooth"` and add `-f compose.yaml -f compose.bluetooth.yaml`.
+Add a camera with **+**, choose how it connects and follow the screen.
+
+Prefer Docker Compose on Linux? `docker compose up -d`, then open <http://127.0.0.1:1987/>. For Wi-Fi setup over Bluetooth, start `python3 helper/bluetooth-helper.py "$XDG_RUNTIME_DIR/welcome-bluetooth"` and add `-f compose.yaml -f compose.bluetooth.yaml`.
 
 ## What works
 
 | | Linux | macOS | Windows |
 |---|---|---|---|
-| Camera on a network cable | tested | not tested | not tested |
+| Camera on a network cable | tested | built, **not yet tested** | not available yet |
 | Wi-Fi setup over Bluetooth | tested | not available yet | not available yet |
-| Live view in the browser, enhanced or original sound | tested | not tested | not tested |
+| Live view in the browser | tested | built, **not yet tested** | not available yet |
+| Enhanced (noise-reduced) audio | yes | **not in this version**, original audio only | not available yet |
 
-Docker Desktop (macOS, Windows) has no access to Bluetooth, and containers there do not sit on your home network the way they do on Linux. Turn on **host networking** in Docker Desktop (Settings, Resources, Network) before trying. If the camera is not found or video does not start on a Mac, that is the finding to report.
+On a Mac, macOS asks to let Welcome find devices on your network the first time. Allow it, or cameras cannot be found. The Mac app is an early preview: if something does not work, the exact screen is the useful report.
 
-The app image is built for Intel/AMD (x86-64). On Apple Silicon it runs under emulation.
+Docker Desktop on a Mac does not work for Welcome. It cannot reach your network the way the camera needs. Use the native app (`./install.sh` does this by default).
 
 ## How a camera is added
 
 - **Network cable:** plug the camera into your router and power it on. It appears by itself. Enter a name and the PIN printed on the camera.
-- **Wi-Fi (Linux):** turn the camera upside down, pick your 2.4 GHz network, enter its password, then turn the camera right side up. The Wi-Fi password is sent to the camera over an encrypted Bluetooth link; use a dedicated password for your cameras if you are cautious.
+- **Wi-Fi (Linux only for now):** turn the camera upside down, pick your 2.4 GHz network, enter its password, then turn the camera right side up. The Wi-Fi password is sent to the camera over an encrypted Bluetooth link; use a dedicated password for your cameras if you are cautious.
 - **USB:** not available yet.
 
 A camera that is already set up on this computer reconnects with one tap, even after it moves to another network. A camera you have factory-reset gets a new identity and is added again with its PIN.

@@ -5,16 +5,20 @@
 #   ./stop.sh           stop everything this installer started
 #   ./install.sh --dry-run   show exactly what would happen, change nothing
 #   ./install.sh --yes      do not ask for confirmation
+#   ./install.sh --docker   on macOS, use Docker Desktop instead of the native app
+#   ./install.sh --uninstall  remove the macOS app (your cameras are kept)
 # Optional environment: WELCOME_IMAGE, WELCOME_VOLUME, WELCOME_NAME,
 #   WELCOME_PROVISION_SSIDS (comma-separated list restricting which Wi-Fi networks may be set up)
 set -euo pipefail
 cd "$(dirname -- "$0")"
-yes=no; dry=no
+yes=no; dry=no; docker_route=no; uninstall=no
 for a in "$@"; do
   case "$a" in
+    --docker) docker_route=yes ;;
+    --uninstall) uninstall=yes ;;
     --yes|-y) yes=yes ;;
     --dry-run) dry=yes ;;
-    --help|-h) sed -n '2,9p' "$0"; exit 0 ;;
+    --help|-h) sed -n '2,12p' "$0"; exit 0 ;;
     *) echo "Unknown option: $a (try --help)"; exit 2 ;;
   esac
 done
@@ -26,6 +30,114 @@ runtime=${XDG_RUNTIME_DIR:-/tmp/welcome-$(id -u)}/welcome-bluetooth
 os=$(uname -s)
 case "$os" in Darwin) osname=macOS ;; MINGW*|MSYS*|CYGWIN*) osname=Windows ;; *) osname=$os ;; esac
 say() { printf '%s\n' "$*"; }
+
+# ---------------------------------------------------------------------------------------------
+# macOS: the native app (no Docker). Downloads a ready-built package, checks its checksum,
+# installs it in your home folder, adds an icon to Applications and starts it at login.
+# ---------------------------------------------------------------------------------------------
+macos_native() {
+  version=${WELCOME_VERSION:-0.1.1-preview}
+  case "$(uname -m)" in arm64) arch=arm64 ;; x86_64) arch=x86_64 ;; *) say "This Mac type ($(uname -m)) is not supported."; exit 1 ;; esac
+  base=${WELCOME_RELEASE_URL:-https://github.com/vpsh-code/welcome-local/releases/download/v$version}
+  pkg=welcome-local-$version-macos-$arch
+  home_dir=$HOME/.welcome-local
+  agent=$HOME/Library/LaunchAgents/local.welcome.app.plist
+  app=$HOME/Applications/Welcome.app
+  log=$HOME/Library/Logs/welcome-local.log
+  uid=$(id -u)
+  if [ "$uninstall" = yes ]; then
+    launchctl bootout "gui/$uid" "$agent" >/dev/null 2>&1 || true
+    rm -rf "$home_dir" "$agent" "$app"
+    say "Welcome was removed. Your cameras are kept in $HOME/.local/share/welcome-local-native; delete that folder to erase them."
+    exit 0
+  fi
+  say "Welcome installer for macOS. This is what it will do:"
+  say "  1. Download $pkg.tar.gz from $base and check its checksum."
+  say "  2. Put the program in $home_dir (nothing outside your home folder)."
+  say "  3. Add 'Welcome' to your Applications folder ($app). Opening it opens Welcome in your browser."
+  say "  4. Start Welcome in the background now and every time you log in ($agent)."
+  say "     It can be opened only from this Mac (http://127.0.0.1:1987/) and talks only to your cameras and your browser."
+  say "  5. Open your browser. Nothing is sent to the internet except the download in step 1."
+  say "Wi-Fi setup over Bluetooth is not available on macOS yet; add a camera with a network cable."
+  say "To stop it: ./stop.sh. To remove it: ./install.sh --uninstall. Your cameras are kept in $HOME/.local/share/welcome-local-native."
+  if [ "$dry" = yes ]; then say "Dry run: nothing was changed."; exit 0; fi
+  if [ "$yes" != yes ] && [ -t 0 ]; then
+    printf 'Continue? [Y/n] '; read -r reply
+    case "$reply" in n|N|no|NO) say "Cancelled. Nothing was changed."; exit 0 ;; esac
+  fi
+  tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+  say "Downloading ..."
+  curl -fL --retry 3 -sS -o "$tmp/$pkg.tar.gz" "$base/$pkg.tar.gz" || { say "Could not download $base/$pkg.tar.gz. Check your internet connection."; exit 1; }
+  curl -fL --retry 3 -sS -o "$tmp/$pkg.tar.gz.sha256" "$base/$pkg.tar.gz.sha256" || { say "Could not download the checksum file."; exit 1; }
+  (cd "$tmp" && shasum -a 256 -c "$pkg.tar.gz.sha256" >/dev/null) || { say "The download is damaged or was changed. Nothing was installed."; exit 1; }
+  say "Checksum matches."
+  launchctl bootout "gui/$uid" "$agent" >/dev/null 2>&1 || true
+  mkdir -p "$home_dir/versions" "$HOME/Library/LaunchAgents" "$HOME/Library/Logs" "$HOME/Applications"
+  rm -rf "$home_dir/versions/$version"
+  tar -xzf "$tmp/$pkg.tar.gz" -C "$tmp"
+  mv "$tmp/$pkg" "$home_dir/versions/$version"
+  ln -sfn "$home_dir/versions/$version" "$home_dir/current"
+  xattr -dr com.apple.quarantine "$home_dir" >/dev/null 2>&1 || true
+  for f in "$home_dir/versions/$version/bin/"*; do codesign --force -s - "$f" >/dev/null 2>&1 || true; done
+  bin=$home_dir/current/bin
+  cat >"$agent" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>local.welcome.app</string>
+  <key>ProgramArguments</key><array><string>$bin/netatmo-local</string><string>gui</string><string>--native</string><string>--no-browser</string></array>
+  <key>EnvironmentVariables</key><dict><key>PATH</key><string>$bin:/usr/bin:/bin:/usr/sbin:/sbin</string></dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ProcessType</key><string>Background</string>
+  <key>StandardOutPath</key><string>/dev/null</string>
+  <key>StandardErrorPath</key><string>$log</string>
+</dict></plist>
+PLIST
+  chmod 0644 "$agent"
+  mkdir -p "$app/Contents/MacOS"
+  cat >"$app/Contents/Info.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleName</key><string>Welcome</string>
+  <key>CFBundleDisplayName</key><string>Welcome</string>
+  <key>CFBundleIdentifier</key><string>local.welcome.app.launcher</string>
+  <key>CFBundleExecutable</key><string>Welcome</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleVersion</key><string>$version</string>
+  <key>LSUIElement</key><true/>
+</dict></plist>
+PLIST
+  cat >"$app/Contents/MacOS/Welcome" <<LAUNCHER
+#!/bin/sh
+uid=\$(id -u)
+launchctl print "gui/\$uid/local.welcome.app" >/dev/null 2>&1 || launchctl bootstrap "gui/\$uid" "$agent" >/dev/null 2>&1
+for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+  curl -fsS -m 2 -o /dev/null http://127.0.0.1:1987/ 2>/dev/null && break
+  sleep 1
+done
+link=\$("$bin/netatmo-local" gui-link 2>/dev/null)
+open "\${link:-http://127.0.0.1:1987/}"
+LAUNCHER
+  chmod 0755 "$app/Contents/MacOS/Welcome"
+  codesign --force -s - "$app" >/dev/null 2>&1 || true
+  launchctl bootstrap "gui/$uid" "$agent" 2>/dev/null || launchctl kickstart -k "gui/$uid/local.welcome.app" >/dev/null 2>&1 || true
+  up=no
+  for _ in $(seq 1 40); do
+    curl -fsS -m 2 -o /dev/null http://127.0.0.1:1987/ 2>/dev/null && { up=yes; break; }
+    sleep 1
+  done
+  if [ "$up" != yes ]; then
+    say "Welcome was installed but did not start. The last lines of $log:"
+    tail -n 8 "$log" 2>/dev/null || true
+    exit 1
+  fi
+  link=$("$bin/netatmo-local" gui-link 2>/dev/null || true)
+  open "${link:-http://127.0.0.1:1987/}" >/dev/null 2>&1 || say "Open http://127.0.0.1:1987/ in your browser."
+  say "Welcome is running. Open it any time from Applications > Welcome. Stop it with ./stop.sh."
+}
+if [ "$os" = Darwin ] && [ "$docker_route" != yes ]; then macos_native; exit 0; fi
 
 # Which container tool is installed (override with WELCOME_ENGINE=podman).
 engine=${WELCOME_ENGINE:-$(command -v docker || command -v podman || true)}
