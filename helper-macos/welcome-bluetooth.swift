@@ -100,11 +100,14 @@ func log(_ message: String) {
 let netatmoUUID: [UInt8] = [0x00, 0x00, 0xca, 0xfe, 0xc7, 0x7f, 0x11, 0xe2, 0x8b, 0x8b, 0x08, 0x00, 0x20, 0x0c, 0x9a, 0x66]
 
 func pump(until done: () -> Bool, timeout: TimeInterval) -> Bool {
+    // `done` may consume what it finds (it reads a frame), so it must be called exactly once per check
+    // and never again after it has said yes.
     let deadline = ProcessInfo.processInfo.systemUptime + timeout   // steady clock
-    while !done() && ProcessInfo.processInfo.systemUptime < deadline {
+    while true {
+        if done() { return true }
+        if ProcessInfo.processInfo.systemUptime >= deadline { return false }
         _ = CFRunLoopRunInMode(CFRunLoopMode.defaultMode, 0.05, false)
     }
-    return done()
 }
 
 // The Mac keeps only a weak reference to a search's listener, so it must outlive the search.
