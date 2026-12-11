@@ -19,6 +19,7 @@
 #   ./pair.sh --update              update Welcome and these scripts to the newest version (same as ./update.sh)
 #   ./pair.sh --apple NAME          add camera NAME to the Apple Home app: shows the QR code to scan with the iPhone
 #                                   (Linux/Docker; asks before it opens the pairing port on your network)
+#   ./pair.sh --apple all           the same for every camera in Welcome: one restart, one QR code per camera
 #   ./pair.sh --yes                 skip the "are you sure?" questions (never the PIN)
 # Environment: WELCOME_NAME (container name; found automatically), BRIDGE_IP (the Docker address Frigate
 #   uses to reach Welcome; found automatically), WELCOME_NATIVE_BIN (Mac: the program's path)
@@ -93,22 +94,35 @@ case "$mode" in
     fi ;;
   apple)
     [ "$piped" = yes ] || { echo "Apple Home from the terminal needs the Docker install (Linux) for now."; exit 1; }
-    # 1. The accessory (made once) and its setup code. The code is computed from the saved setup,
-    #    so no service has to be running, and it is never written to a log.
     dir=$(cd "$(dirname -- "$0")" && pwd)
     aport=${APPLE_PORT:-1986}
     comp() { (cd "$dir" && "$engine" compose --profile apple "$@"); }
-    try_qr() { out=$(tty=-i; nl apple-home-qr "$ap" 2>&1); }
-    if ! try_qr; then
-      case "$out" in *"Already added"*) echo "$out"; exit 1 ;; esac
-      # Older app images asked a running service for the code; this script needs the newer program.
-      case "$out" in *"local API"*|*"go2rtc API"*) echo "This Welcome app is older than these scripts and cannot show the Apple Home code yet."; echo "Update the app (./update.sh) once a newer image is published, then run this again. Nothing was changed."; exit 1 ;; esac
-      first=$out
-      # Adding a camera edits the Apple service's file: stop the service first (it is started again below).
-      [ -z "$(comp ps -q apple 2>/dev/null)" ] || comp stop apple >/dev/null 2>&1 || true
-      if ! made=$(tty=-i; nl apple-home-enable "$ap" 2>&1); then echo "$first"; echo "$made"; exit 1; fi
-      try_qr || { echo "$out"; exit 1; }
-    fi
+    # Which cameras: one name, or "all" (every camera in Welcome).
+    if [ "$ap" = all ]; then
+      names=$(tty=-i; nl status 2>/dev/null | awk -F' [|] ' 'NF>1 {print $1}')
+      [ -n "$names" ] || { echo "No cameras in Welcome yet. Add one first: ./pair.sh"; exit 1; }
+    else names=$ap; fi
+    # 1. Each accessory (made once) and its setup code. The code is computed from the saved setup,
+    #    so no service has to be running, and it is never written to a log.
+    shown=(); codes=(); skipped=(); stopped=no
+    for n in $names; do
+      try_qr() { out=$(tty=-i; nl apple-home-qr "$n" 2>&1); }
+      if ! try_qr; then
+        case "$out" in
+          *"Already added"*) [ "$ap" = all ] && { skipped+=("$n"); continue; }; echo "$out"; exit 1 ;;
+          # Older app images asked a running service for the code; this script needs the newer program.
+          *"local API"*|*"go2rtc API"*) echo "This Welcome app is older than these scripts and cannot show the Apple Home code yet."; echo "Update the app (./update.sh) once a newer image is published, then run this again. Nothing was changed."; exit 1 ;;
+        esac
+        first=$out
+        # Adding a camera edits the Apple service's file: stop the service first (it is started again below).
+        if [ "$stopped" = no ]; then [ -z "$(comp ps -q apple 2>/dev/null)" ] || comp stop apple >/dev/null 2>&1 || true; stopped=yes; fi
+        if ! made=$(tty=-i; nl apple-home-enable "$n" 2>&1); then echo "$first"; echo "$made"; exit 1; fi
+        try_qr || { echo "$out"; exit 1; }
+      fi
+      shown+=("$n"); codes+=("$out")
+    done
+    for n in ${skipped[@]+"${skipped[@]}"}; do echo "'$n' is already added to a Home; skipped."; done
+    [ ${#shown[@]} -gt 0 ] || { echo "Nothing to add."; exit 0; }
     # 2. The Apple service (a second container) must answer the iPhone on the network.
     if [ -z "$(comp ps -q apple 2>/dev/null)" ] && command -v ss >/dev/null && ss -ltn "sport = :$aport" | grep -q LISTEN; then
       echo "Port $aport is already used by another program (maybe an older Apple Home service). See: ss -ltnp | grep :$aport"
@@ -116,7 +130,7 @@ case "$mode" in
       exit 1
     fi
     if [ -z "$yes" ]; then
-      echo "To let the iPhone add '$ap', Welcome opens its pairing port ($aport) on your home network."
+      echo "To let the iPhone add ${shown[*]}, Welcome opens its pairing port ($aport) on your home network."
       echo "It answers only the pairing steps of Apple Home; everything else on that port is refused."
       read -r -p "Continue? [y/N] " a; [ "$a" = y ] || [ "$a" = Y ] || { echo "Nothing changed."; exit 0; }
     fi
@@ -136,12 +150,15 @@ case "$mode" in
     else
       echo "(Could not check from the network side: curl or the address is missing. Check that http://<this-computer>:$aport/api/config returns 404.)"
     fi
+    i=0
+    for n in "${shown[@]}"; do
+      echo; [ ${#shown[@]} -gt 1 ] && echo "=== $n ($((i+1)) of ${#shown[@]}) ==="
+      printf '%s\n' "${codes[$i]}"; i=$((i+1))
+    done
     echo
-    printf '%s\n' "$out"
-    echo
-    echo "On the iPhone: Home app > + > Add Accessory > scan the code above (or Enter Code Manually)."
-    echo "The iPhone and this computer must be on the same network. After it is added the code is no longer valid."
-    echo "Keep the code private: anyone with it can add the camera to their Home until you add it." ;;
+    echo "On the iPhone: Home app > + > Add Accessory > scan a code above (or Enter Code Manually). Add the cameras one at a time."
+    echo "The iPhone and this computer must be on the same network. After a camera is added its code is no longer valid."
+    echo "Keep the codes private: anyone with one can add that camera to their Home until you add it." ;;
   pair)
     [ -t 0 ] || { echo "Run this in a terminal: you type the PIN (and the Wi-Fi password with --wifi) here."; exit 1; }
     wait=()

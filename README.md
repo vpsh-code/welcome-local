@@ -69,7 +69,7 @@ With a Bluetooth adapter, add `--wifi` and it does the Wi-Fi setup first (`./pai
 | `./pair.sh --release NAME` | 🔓 Ask the camera to forget Welcome (keys backed up first), so it can be paired again. |
 | `./pair.sh --list` | 📋 The cameras in Welcome, and the cameras seen on the network (unpaired, in Welcome, or paired to something else). |
 | `./pair.sh --release NAME --force` | Remove the entry **without asking the camera** (it was reset, is off or is gone). Keys are backed up first. |
-| `./pair.sh --apple NAME` | 🍎 Add a paired camera to the Apple Home app: prints a QR code to scan with the iPhone (Linux/Docker, [details](#-add-a-camera-to-apple-home)). |
+| `./pair.sh --apple NAME` | 🍎 Add a paired camera to the Apple Home app: prints a QR code to scan with the iPhone. `--apple all` does every camera in one go (Linux/Docker, [details](#-add-a-camera-to-apple-home)). |
 | `./pair.sh --update` | 🔄 Update Welcome and these scripts. |
 | `./pair.sh --yes` | Skip the "are you sure?" questions (never the PIN). |
 
@@ -101,6 +101,7 @@ It prepares the camera for Apple Home (once), asks before it opens the pairing p
 - 🔒 The code is worked out from the saved setup, so it needs no running service and appears in no log. Treat it like a password: anyone with it can add the camera to *their* Home until you add it. After the iPhone has added the camera, the code no longer applies and the command says so.
 - 🛡 Only the pairing steps are answered on the network. Before it prints the code, the script asks the port from this computer's own address and stops the Apple service if anything else answers.
 - ⚠️ Port 1986 busy (for example an older Apple Home service)? It says so and changes nothing.
+- 📷 **Several cameras:** `./pair.sh --apple all` prepares every camera in Welcome, restarts the Apple service once and prints one QR per camera (cameras already added to a Home are skipped). Scan them one at a time. All cameras share the one pairing port. Adding a camera later restarts the Apple service for a few seconds, which interrupts live views open in the Home app.
 - 🔁 Run it again any time before pairing: it shows the same code. `./pair.sh --yes --apple door` skips the question.
 - Behind the scenes: `netatmo-local apple-home-enable door`, `apple-home-qr door` (prints the QR from the saved setup) and `apple-home-publish` (idempotent), plus `docker compose --profile apple up -d apple`.
 
