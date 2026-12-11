@@ -899,10 +899,13 @@ fn apple_enable(path: &Path, name: &str) -> Result<()> {
         f.sync_all()?;
     }
     let (b, mut cfg) = load(&apple)?;
-    if local_api(&cfg).is_err() {
-        return Err(error(
-            "Apple service already published. Stop it and return to setup mode before adding another accessory.",
-        ));
+    // Setup mode (loopback API) or already published (LAN pairing port): both only need this file
+    // edited. Stop the Apple service first (./pair.sh --apple does), or the engine may rewrite it.
+    let published = cfg["api"]["listen"]
+        .as_str()
+        .is_some_and(|l| l.starts_with(':'));
+    if local_api(&cfg).is_err() && !published {
+        return Err(error("Unexpected Apple service listener configuration"));
     }
     let m = get_map_mut(&mut cfg, "homekit")?;
     if m.contains_key(key(&stream)) {
@@ -1914,6 +1917,17 @@ fn apple_qr_is_computed_offline_and_refuses_a_paired_accessory() {
     assert_eq!(apple_qr_data(&path, "room").unwrap().0, uri);
     apple_publish(&path).unwrap();
     apple_publish(&path).unwrap(); // idempotent
+    assert_eq!(apple_qr_data(&path, "room").unwrap().0, uri);
+    // A second camera can be added after publishing; its code works and the first one is unchanged.
+    let (old2, mut cfg2) = load(&path).unwrap();
+    get_map_mut(&mut cfg2, "streams")
+        .unwrap()
+        .insert(key("door_local"), key("rtsp://192.0.2.11:8556/door"));
+    save(&path, &old2, &cfg2).unwrap();
+    apple_enable(&path, "door").unwrap();
+    apple_publish(&path).unwrap();
+    let (uri2, _) = apple_qr_data(&path, "door").unwrap();
+    assert!(uri2 != uri);
     assert_eq!(apple_qr_data(&path, "room").unwrap().0, uri);
     assert!(apple_qr_data(&path, "other").is_err());
     // Once a Home has paired, the engine records it and there is no code to show.

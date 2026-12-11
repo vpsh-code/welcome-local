@@ -95,19 +95,21 @@ case "$mode" in
     [ "$piped" = yes ] || { echo "Apple Home from the terminal needs the Docker install (Linux) for now."; exit 1; }
     # 1. The accessory (made once) and its setup code. The code is computed from the saved setup,
     #    so no service has to be running, and it is never written to a log.
+    dir=$(cd "$(dirname -- "$0")" && pwd)
+    aport=${APPLE_PORT:-1986}
+    comp() { (cd "$dir" && "$engine" compose --profile apple "$@"); }
     try_qr() { out=$(tty=-i; nl apple-home-qr "$ap" 2>&1); }
     if ! try_qr; then
       case "$out" in *"Already added"*) echo "$out"; exit 1 ;; esac
       # Older app images asked a running service for the code; this script needs the newer program.
       case "$out" in *"local API"*|*"go2rtc API"*) echo "This Welcome app is older than these scripts and cannot show the Apple Home code yet."; echo "Update the app (./update.sh) once a newer image is published, then run this again. Nothing was changed."; exit 1 ;; esac
       first=$out
+      # Adding a camera edits the Apple service's file: stop the service first (it is started again below).
+      [ -z "$(comp ps -q apple 2>/dev/null)" ] || comp stop apple >/dev/null 2>&1 || true
       if ! made=$(tty=-i; nl apple-home-enable "$ap" 2>&1); then echo "$first"; echo "$made"; exit 1; fi
       try_qr || { echo "$out"; exit 1; }
     fi
     # 2. The Apple service (a second container) must answer the iPhone on the network.
-    dir=$(cd "$(dirname -- "$0")" && pwd)
-    aport=${APPLE_PORT:-1986}
-    comp() { (cd "$dir" && "$engine" compose --profile apple "$@"); }
     if [ -z "$(comp ps -q apple 2>/dev/null)" ] && command -v ss >/dev/null && ss -ltn "sport = :$aport" | grep -q LISTEN; then
       echo "Port $aport is already used by another program (maybe an older Apple Home service). See: ss -ltnp | grep :$aport"
       echo "Stop that one, or free the port, then run this again. Nothing was changed on your network."
