@@ -309,12 +309,15 @@ final class Session: NSObject, IOBluetoothRFCOMMChannelDelegate, IOBluetoothDevi
     }
 
     func join(ssid: String, password: String, networks: [CameraNetwork]) throws {
-        let seen = networks.first(where: { $0.ssid == ssid })
-        note("camera sees \(networks.count) network(s); chosen network \(seen == nil ? "NOT seen" : "seen, security 0x" + String(seen!.security, radix: 16))")
-        guard let seen else { throw HelperError("The camera cannot see that network. It needs 2.4 GHz and to be near the router.") }
+        let seen = networks.first(where: { $0.ssid == ssid }) ?? networks.first(where: { $0.ssid.lowercased() == ssid.lowercased() })
+        note("chosen network is \(ssid.utf8.count) bytes; the camera lists: " + networks.map { "\($0.ssid) (\($0.ssid.utf8.count) bytes, 0x" + String($0.security, radix: 16) + ")" }.joined(separator: ", "))
+        guard let seen else {
+            let names = Array(Set(networks.map { $0.ssid })).sorted().joined(separator: ", ")
+            throw HelperError("The camera cannot see \"\(ssid)\". It sees: \(names). It needs 2.4 GHz and to be near the router.")
+        }
         let security = seen.security
         guard security == 0x84 else { throw HelperError("Choose a 2.4 GHz WPA2-Personal (AES) network (the camera reports security 0x\(String(security, radix: 16)))") }
-        let request = joinRequest(ssid: Array(ssid.utf8), password: Array(password.utf8), security: security)
+        let request = joinRequest(ssid: Array(seen.ssid.utf8), password: Array(password.utf8), security: security)
         try send([0x00, 0x43, 0x00, 0x03, 0x00, 0x01] + request)
         log("join: request sent")
         let deadline = Date().addingTimeInterval(45)
