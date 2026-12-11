@@ -367,57 +367,27 @@ func macWifiNetworks() -> [String] {
 }
 
 var lastCamera: String?
-var held: (session: Session, address: String, networks: [CameraNetwork], at: Date)?
-func dropHeld() { held?.session.close(); held = nil }
 
 func handle(_ request: [String: Any]) -> [String: Any] {
     guard let op = request["op"] as? String else { return ["error": "Unsupported request"] }
     do {
         switch op {
         case "scan":
-            dropHeld()
             let cameras = findCameras()
             lastCamera = cameras.first
             return ["cameras": cameras.map { ["address": $0] }]
         case "wifi-scan":
-            // List what the CAMERA can see and join (2.4 GHz, WPA2), networks this Mac knows first.
-            dropHeld()
-            let known = macWifiNetworks()
-            func rows(_ names: [String]) -> [[String: Any]] { names.map { ["ssid": $0, "signal": 60, "allowed": true] as [String: Any] } }
-            guard let address = lastCamera else { return ["networks": rows(known)] }
-            let s = Session()
-            do {
-                try s.connect(address: address)
-                let list = try s.openSessionAndScan()
-                held = (s, address, list, Date())   // keep the link open for the join that follows
-                let visible = list.filter { $0.security == 0x84 }.map { $0.ssid }
-                let ordered = visible.filter { known.contains($0) }.sorted { $0.lowercased() < $1.lowercased() }
-                    + visible.filter { !known.contains($0) }.sorted { $0.lowercased() < $1.lowercased() }
-                log("wifi-scan: camera sees \(list.count) network(s), \(visible.count) usable")
-                return ["networks": rows(ordered)]
-            } catch {
-                s.close()
-                log("wifi-scan: the camera could not list networks (\(error)); showing this Mac's networks")
-                return ["networks": rows(known)]
-            }
+            // Same as Linux: the computer lists the networks; the camera only needs a name and password.
+            return ["networks": macWifiNetworks().map { ["ssid": $0, "signal": 60, "allowed": true] as [String: Any] }]
         case "join":
             guard request["disposable"] as? Bool == true,
                   let address = request["address"] as? String, let ssid = request["ssid"] as? String,
                   let password = request["password"] as? String,
                   (1...32).contains(ssid.utf8.count), (8...63).contains(password.utf8.count),
                   !password.contains("\n"), !password.contains("\r") else { return ["error": "Invalid input"] }
-            let wanted = address.uppercased()
-            let s: Session
-            let list: [CameraNetwork]
-            if let h = held, h.address.uppercased() == wanted, !h.session.closed, Date().timeIntervalSince(h.at) < 150 {
-                s = h.session; list = h.networks; held = nil
-                log("join: reusing the open camera link")
-            } else {
-                dropHeld()
-                s = Session()
-                do { try s.connect(address: wanted); list = try s.openSessionAndScan() } catch { s.close(); throw error }
-            }
-            defer { s.close() }
+            let s = Session(); defer { s.close() }
+            try s.connect(address: address.uppercased())
+            let list = try s.openSessionAndScan()
             try s.join(ssid: ssid, password: password, networks: list)
             return ["joined": true]
         default:
