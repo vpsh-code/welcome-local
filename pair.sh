@@ -15,11 +15,12 @@
 #                                   using the keys in FILE. No PIN, no reset. The old setup keeps working.
 #   ./pair.sh --release NAME        ask the camera to forget this Welcome (authenticated unpairing; keys
 #                                   are backed up first). It can then be paired again.
+#   ./pair.sh --release NAME --force   remove the entry without asking the camera (it was reset, is off or gone)
 #   ./pair.sh --yes                 skip the "are you sure?" questions (never the PIN)
 # Environment: WELCOME_NAME (container name; found automatically), BRIDGE_IP (the Docker address Frigate
 #   uses to reach Welcome; found automatically), WELCOME_NATIVE_BIN (Mac: the program's path)
 set -euo pipefail
-cam=""; ip=""; mode=pair; wifi=no; imp=""; from=""; stream=""; rel=""; yes=""
+force=""; cam=""; ip=""; mode=pair; wifi=no; imp=""; from=""; stream=""; rel=""; yes=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --name) cam=${2:?--name needs a name}; shift 2 ;;
@@ -31,9 +32,10 @@ while [ $# -gt 0 ]; do
     --from) from=${2:?--from needs a file}; shift 2 ;;
     --stream) stream=${2:?--stream needs a key}; shift 2 ;;
     --release) mode=release; rel=${2:?--release needs a camera name}; shift 2 ;;
+    --force) force=--force; shift ;;
     --yes|-y) yes=--yes; shift ;;
     --no-restart) shift ;;   # kept so older instructions still work; the app restarts itself
-    --help|-h) sed -n '2,19p' "$0"; exit 0 ;;
+    --help|-h) sed -n '2,20p' "$0"; exit 0 ;;
     *) echo "Unknown option: $1 (try --help)"; exit 2 ;;
   esac
 done
@@ -70,7 +72,7 @@ fi
 case "$mode" in
   list) nl app list ;;
   show) nl app show ${frigate[@]+"${frigate[@]}"} ;;
-  release) nl app release "$rel" $yes ;;
+  release) nl app release "$rel" $force $yes ;;
   import)
     [ -n "$from" ] && [ -r "$from" ] || { echo "Give a readable go2rtc file: --from /path/to/file.yaml"; exit 2; }
     args=(app import "$imp" ${stream:+--stream "$stream"} ${ip:+--ip "$ip"} ${frigate[@]+"${frigate[@]}"})
