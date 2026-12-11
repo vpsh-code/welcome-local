@@ -260,3 +260,10 @@ and the interactive prompt only; no real apt, dnf, pacman or zypper install has 
 
 ## Installer: Bluetooth-tools offer misplaced (fixed 2026-12-11)
 The offer was first wired into the Mac installer by mistake and failed with `command not found` on a real Mac; it is Linux-only and now runs on the Linux path. A dry-run test covers both paths.
+
+## Terminal workflow on a Mac is unproven on hardware
+`app list|pair|show|import|release` use the page's own API, so the Mac native app exposes them too, and the
+installer dry run is tested for a simulated Mac and in CI on a real macOS runner. They have not been run on
+a real Mac with a camera. On Linux they were run against a real app (list, show, a refused release, bad-file
+handling); pairing, import and release of a real camera through them are pending hardware. This replaces the
+earlier note that a terminal `pair` next to the Mac app was untested: the CLI no longer bypasses the app.

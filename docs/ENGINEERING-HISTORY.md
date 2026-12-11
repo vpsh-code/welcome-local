@@ -761,3 +761,14 @@ column of the acceptance matrix, the Windows Docker installation feature row (F0
 plans, installer and host-check branches for Windows shells, and the public README's Windows column and idea.
 Kept on purpose: licence records for dependency crates whose names contain "windows", upstream patch text,
 a Tauri configuration key, and the record of a static inspection of the vendor's own Windows installer.
+
+### Everything the page does, from a terminal (2026-12-11)
+Owner decision: whatever the page can do must also be available in the terminal, equally on Linux and Mac
+(people SSH into Macs). The first terminal pairing called the program's direct `pair`, which skips the page's
+guards (unfinished-pairing check, stale-record move, restart handling, media verification). It was replaced by
+`netatmo-local app ...`, a client of the page's own local API using the private session token, so both share
+one code path. `pair.sh` became a thin wrapper. A container cannot read host files, so `import` takes the key
+file on standard input there. A forwarder that listened on the engine's own port had earlier blocked engine
+restarts; it now uses its own port. Mac testing without a Mac: real macOS runners (free for public repos)
+run the tests, the helper self-test and the installer dry run; emulators (Darling, macOS in a VM) were
+rejected: they cannot give Bluetooth or a camera, and macOS may only run on Apple hardware.

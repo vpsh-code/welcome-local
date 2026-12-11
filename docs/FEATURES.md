@@ -47,7 +47,7 @@ support across every platform.
 | F041 | Camera rename and lifecycle management | Acceptance pending |
 | F042 | Independent virtual Apple Home reset | Required; acceptance pending |
 | F043 | Terminal Wi-Fi setup over Bluetooth (`netatmo-local wifi-setup`, `pair.sh --wifi`), same code on Linux and Mac | Unit tested (fake helper) and real-helper scan verified; join on a camera in setup mode pending hardware |
-| F044 | Terminal pairing for servers (`pair.sh`: pair, --show, --import, --release) and Frigate bridge forwarder | Verified on a Frigate host (pair, show, restart, move to cable); import/release of a real camera pending |
+| F044 | Terminal workflow (`netatmo-local app ...`, `pair.sh`): list, pair, show, import, release, restart; Frigate bridge forwarder | Unit tested (fake app) and run against a real app on Linux; hardware pairing/import/release and Mac pending |
 
 Features must not disappear during interface, engine,
 dependency or packaging changes.

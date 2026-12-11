@@ -338,7 +338,6 @@ link=$(docker exec "$name" /opt/netatmo-welcome-local/netatmo-local --data-dir /
 [ -n "$link" ] || link="http://127.0.0.1:1987/"
 case "$os" in
   Darwin) open "$link" >/dev/null 2>&1 || say "Open http://127.0.0.1:1987/ in your browser." ;;
-  MINGW*|MSYS*|CYGWIN*) cmd.exe /c start "" "$link" >/dev/null 2>&1 || say "Open http://127.0.0.1:1987/ in your browser." ;;
   *) xdg-open "$link" >/dev/null 2>&1 || say "Open http://127.0.0.1:1987/ in your browser." ;;
 esac
 say "Welcome is running. Run ./stop.sh to stop it."

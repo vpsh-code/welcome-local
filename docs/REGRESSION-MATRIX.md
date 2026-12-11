@@ -247,3 +247,4 @@ explicit request. Physical acceptance and Rust build remain pending.
 | Mac: enhanced audio (DeepFilterNet plugin through FFmpeg) plays and sounds clean | Physical (Apple Silicon Mac) | Pass 2026-12-11 by listening; CPU use not measured |
 | Camera Wi-Fi latency over a router hop: minimum 4 ms, average 68 ms, worst 239 ms (0 % loss) with the default power-saving mode; playback judged snappy by the user | Physical, one 15-packet ping | Recorded; "no-saving" mode not yet compared |
 | Terminal Wi-Fi setup (`netatmo-local wifi-setup`, `pair.sh --wifi`) | Unit (6, fake helper) + partial physical (real helper scan, image run with the installer's mounts) | Pass; join on a camera in setup mode and the Mac run pending hardware |
+| Terminal workflow (`app list/show/release/import`, `pair.sh`) | Unit (9, fake app) + partial physical (real app on Linux: list, show, refused release, bad file) | Pass; real pair/import/release and Mac pending hardware |

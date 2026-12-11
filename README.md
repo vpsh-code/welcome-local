@@ -50,24 +50,25 @@ Stuck? 🩺 `./doctor.sh` explains in plain words. Its output has no keys, PINs 
 
 🔁 A camera already set up reconnects with one tap, even on another network. 🔓 **Release** tells the camera to forget this computer, so you can move it without a factory reset.
 
-## ⌨️ Way 2: the terminal (servers, no screen)
+## ⌨️ Way 2: the terminal (servers, SSH, no screen)
 
 ```sh
 ./pair.sh --name door
 ```
 
-With a Bluetooth adapter, add `--wifi` and it does the Wi-Fi setup first (`./pair.sh --wifi --name door`). It finds the camera, asks for the PIN (hidden, never logged), restarts Welcome, checks it, and prints the lines to paste into Frigate.
+With a Bluetooth adapter, add `--wifi` and it does the Wi-Fi setup first (`./pair.sh --wifi --name door`). It finds the camera, asks for the PIN (hidden, never logged), pairs, checks that **real video and audio** arrive, and prints the lines to paste into Frigate. It works the same on **Linux and Mac**, also over SSH: everything the page does is available here, through the same safety checks.
 
 | Command | What it does |
 |---|---|
 | `./pair.sh` | Find an unpaired camera and pair it. |
-| `./pair.sh --wifi` | 📶 First set up the camera's Wi-Fi over Bluetooth, all in the terminal: pick the network, type the password (hidden), then pair. Needs a Bluetooth adapter on the computer itself. `./install.sh` starts the small helper there (and offers to install `bluez` if it is missing); the container never touches the radio. If the computer cannot list Wi-Fi networks, you type the name. **On a Mac** it does the Wi-Fi step, then you finish with the PIN in the Welcome app. |
+| `./pair.sh --wifi` | 📶 First set up the camera's Wi-Fi over Bluetooth, all in the terminal: pick the network, type the password (hidden), then pair. Needs a Bluetooth adapter on the computer itself. `./install.sh` starts the small helper there (and offers to install `bluez` if it is missing); the container never touches the radio. If the computer cannot list Wi-Fi networks, you type the name. On a Mac it is the same command. |
 | `./pair.sh --name NAME` | Name the camera (letters, digits, `_`). |
 | `./pair.sh --ip ADDR` | Skip the search, use this address. |
 | `./pair.sh --show` | 🔁 Print the Frigate lines again for paired cameras. |
 | `./pair.sh --import NAME --from FILE` | 📥 Take over a camera that is **already paired** (for example by go2rtc). No PIN, no reset, the old setup keeps working. |
 | `./pair.sh --release NAME` | 🔓 Ask the camera to forget Welcome (keys backed up first), so it can be paired again. |
-| `./pair.sh --no-restart` | Leave Welcome running. |
+| `./pair.sh --list` | 📋 The cameras in Welcome, and the cameras seen on the network (unpaired, in Welcome, or paired to something else). |
+| `./pair.sh --yes` | Skip the "are you sure?" questions (never the PIN). |
 
 ## 🎞 Use it with Frigate
 
@@ -121,6 +122,7 @@ Three things must cross between the networks. A guest or "client isolation" sett
 | `netatmo-local` command | What it does |
 |---|---|
 | `serve` | Media service without a window. |
+| `app list`, `app pair`, `app show`, `app import`, `app release`, `app restart` | What the page does, from a terminal, through the running app (Linux and Mac). `pair.sh` is a thin wrapper around these. |
 | `wifi-setup` | Wi-Fi setup over Bluetooth from the terminal (Linux and Mac). `--socket PATH` picks the helper's socket. |
 | `gui` / `gui-link` | Setup page / its private link. |
 | `init` | Create a data folder (never replaces one). |

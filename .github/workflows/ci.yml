@@ -23,3 +23,25 @@ jobs:
         run: ./scripts/test-install-dry-run.sh
       - name: Test the Bluetooth helper
         run: python3 -m unittest scripts/platform/test_bluetooth_helper.py
+  test-macos:
+    # Real macOS (Apple Silicon) on GitHub's free runners: the controller tests, the Mac Bluetooth helper's
+    # self-test, and the installer's dry run. It cannot test a camera or the Bluetooth radio.
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install exact Rust toolchain
+        run: rustup toolchain install 1.100.1 --profile minimal
+      - name: Controller tests on macOS
+        run: cargo +1.100.1 test --locked
+      - name: Mac Bluetooth helper self-test
+        run: |
+          mkdir -p btout
+          plutil -lint helper-macos/Info.plist
+          swiftc -O -o btout/welcome-bluetooth helper-macos/welcome-bluetooth.swift \
+            -framework IOBluetooth -framework Foundation \
+            -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker helper-macos/Info.plist
+          btout/welcome-bluetooth --selftest
+      - name: Installer dry run
+        run: ./scripts/test-install-dry-run.sh

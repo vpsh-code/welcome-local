@@ -1,3 +1,4 @@
+mod app_cli;
 #[cfg(test)]
 mod bluetooth;
 mod gui;
@@ -69,6 +70,11 @@ enum Command {
     },
     /// Print the current private loopback browser URL on explicit request.
     GuiLink,
+    /// Do what the page does from a terminal, on Linux and Mac (also over SSH): list, pair, show, import, release.
+    App {
+        #[command(subcommand)]
+        action: app_cli::Action,
+    },
     /// Set up a camera's Wi-Fi over Bluetooth from the terminal (Linux and Mac), before pairing.
     WifiSetup {
         /// The Bluetooth helper's socket (found automatically; also WELCOME_BT_SOCKET).
@@ -1363,6 +1369,9 @@ fn run() -> Result<()> {
     if matches!(&command, Command::GuiLink) {
         println!("{}", gui::session_link(&data_dir)?);
         return Ok(());
+    }
+    if let Command::App { action } = &command {
+        return app_cli::run(&data_dir, action);
     }
     if let Command::WifiSetup { socket } = &command {
         return wifi_setup::run(socket.clone());
