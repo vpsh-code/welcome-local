@@ -65,7 +65,8 @@ macos_native() {
   say "  A second small background program talks to the camera over Bluetooth for Wi-Fi setup."
   say "  macOS will ask once to allow Bluetooth for it. Allow it, or add cameras with a network cable instead."
   say "To stop it: ./stop.sh. To remove it: ./install.sh --uninstall. Your cameras are kept in $HOME/.local/share/welcome-local-native."
-  if [ "$dry" = yes ]; then say "Dry run: nothing was changed."; exit 0; fi
+  offer_bluetooth_tools
+if [ "$dry" = yes ]; then say "Dry run: nothing was changed."; exit 0; fi
   if [ "$yes" != yes ] && [ -t 0 ]; then
     printf 'Continue? [Y/n] '; read -r reply
     case "$reply" in n|N|no|NO) say "Cancelled. Nothing was changed."; exit 0 ;; esac
@@ -198,6 +199,39 @@ if [ "$os" != Linux ] && [ "$(basename "${engine:-none}")" != docker ]; then
   exit 1
 fi
 [ -n "$engine" ] || { say "Welcome needs Docker. Install it from https://docs.docker.com/get-docker/ , start it, then run ./install.sh again."; exit 1; }
+
+# Offer to install the Bluetooth tool Welcome uses for Wi-Fi setup, when this computer has a Bluetooth
+# adapter but not the tool. Installing needs administrator rights, so it is never done silently: the
+# exact command is shown and only run if you answer y. Your package manager pulls in what it needs.
+offer_bluetooth_tools() {
+  local tool=${1:-bluetoothctl} sysdir=${2:-/sys/class/bluetooth} pm="" cmd="" sudo="sudo "
+  [ "$os" = Linux ] || return 0
+  ls "$sysdir" 2>/dev/null | grep -q . || return 0      # no adapter: nothing to install it for
+  command -v "$tool" >/dev/null && return 0
+  [ "$(id -u)" = 0 ] && sudo=""
+  if   command -v apt-get >/dev/null; then pm=apt;    cmd="apt-get install -y bluez"
+  elif command -v dnf     >/dev/null; then pm=dnf;    cmd="dnf install -y bluez"
+  elif command -v pacman  >/dev/null; then pm=pacman; cmd="pacman -S --noconfirm bluez bluez-utils"
+  elif command -v zypper  >/dev/null; then pm=zypper; cmd="zypper --non-interactive install bluez"
+  else
+    say "This computer has a Bluetooth adapter but not '$tool'. Install your distribution's 'bluez' package for Wi-Fi setup, then run ./install.sh again."
+    return 0
+  fi
+  local full="${sudo}${cmd} && ${sudo}systemctl enable --now bluetooth"
+  say "This computer has a Bluetooth adapter but not '$tool', which Welcome uses for Wi-Fi setup."
+  say "Your package manager ($pm) can install it and everything it needs:"
+  say "    $full"
+  if [ "$dry" = yes ]; then say "(Dry run: not installing.)"; return 0; fi
+  if [ "$yes" = yes ] || [ ! -t 0 ]; then
+    say "Not installing automatically (it needs administrator rights). Run the command above if you want Wi-Fi setup, then ./install.sh again. A network cable works without it."
+    return 0
+  fi
+  local answer; read -r -p "Run it now? [y/N] " answer
+  case "$answer" in
+    y|Y) if sh -c "$full"; then say "Bluetooth tools installed."; else say "That did not finish. Wi-Fi setup stays off; a network cable still works."; fi ;;
+    *)   say "Skipped. A network cable works without it." ;;
+  esac
+}
 
 # What this will do, shown before anything changes.
 bt_possible=no

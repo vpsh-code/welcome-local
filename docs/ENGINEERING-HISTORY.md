@@ -748,3 +748,9 @@ into the camera network. Terminal commands added: `pair.sh` (pair), `--show`, `-
 The disposable test network (SSID, bridge, DHCP, TEMP rules) was removed after both cameras were back on
 the camera VLAN; a router export was saved first. Real 1080p H.264 + Opus verified from inside the
 Frigate container before and after moving the camera and after a restart.
+
+### Wi-Fi setup moved into the program (2026-12-11)
+The first terminal Wi-Fi client was Python on the host. It was replaced by `netatmo-local wifi-setup` (Rust)
+so Linux and Mac share one implementation and neither needs Python: on Linux it runs in the container and
+reaches the host helper through the socket the installer already mounts; on a Mac it is the native binary
+talking to the Mac helper. The helper protocol (one JSON line: scan, wifi-scan, join) was not changed.

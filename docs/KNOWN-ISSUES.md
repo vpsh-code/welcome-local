@@ -251,3 +251,9 @@ Verified on a Frigate host: 1080p H.264 + Opus read from inside the Frigate cont
 (camera in setup mode, password sent, camera joins) has not been exercised on hardware yet. It needs a
 computer with a Bluetooth adapter; a container or an LXC has none. Mac: use the app (the script needs Docker).
 - The Linux Bluetooth helper is started by `./install.sh` (not a boot service): after a reboot run `./install.sh` again before using Wi-Fi setup. A systemd user unit would fix this.
+
+## Terminal Wi-Fi setup: Mac and package install unproven
+`wifi-setup` on a Mac talks to the Mac helper through the same one-line protocol but has not been run on a Mac
+yet; the Mac finishes pairing in the app (a terminal `pair` next to the running app is untested because of the
+app's pairing record and locks). `install.sh`'s offer to install `bluez` was tested with fake package managers
+and the interactive prompt only; no real apt, dnf, pacman or zypper install has been run.

@@ -1,6 +1,7 @@
 #[cfg(test)]
 mod bluetooth;
 mod gui;
+mod wifi_setup;
 
 use clap::{Parser, Subcommand};
 use serde::Deserialize;
@@ -68,6 +69,12 @@ enum Command {
     },
     /// Print the current private loopback browser URL on explicit request.
     GuiLink,
+    /// Set up a camera's Wi-Fi over Bluetooth from the terminal (Linux and Mac), before pairing.
+    WifiSetup {
+        /// The Bluetooth helper's socket (found automatically; also WELCOME_BT_SOCKET).
+        #[arg(long)]
+        socket: Option<PathBuf>,
+    },
     /// Initialise a new private data directory; never replace an existing config.
     Init,
     /// Discover eligible Netatmo cameras on the local network.
@@ -1356,6 +1363,9 @@ fn run() -> Result<()> {
     if matches!(&command, Command::GuiLink) {
         println!("{}", gui::session_link(&data_dir)?);
         return Ok(());
+    }
+    if let Command::WifiSetup { socket } = &command {
+        return wifi_setup::run(socket.clone());
     }
     if matches!(&command, Command::Versions) {
         print!("{LOCK}");

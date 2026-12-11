@@ -33,7 +33,7 @@ It tells you what it will do and asks first. Then pick a way:
 | | 🖥 Web page | ⌨️ Terminal |
 |---|---|---|
 | For | Mac, Linux desktop | Servers with no screen |
-| Wi-Fi setup | ✅ over Bluetooth | ✅ `--wifi` (needs a Bluetooth adapter), or skip if the camera is already on the network |
+| Wi-Fi setup | ✅ over Bluetooth | ✅ `--wifi` (needs a Bluetooth adapter), or skip it if the camera is already on the network |
 | Add a camera | press **+** | `./pair.sh --name door` |
 | PIN | typed in the page | typed in the terminal (hidden) |
 
@@ -61,7 +61,7 @@ With a Bluetooth adapter, add `--wifi` and it does the Wi-Fi setup first (`./pai
 | Command | What it does |
 |---|---|
 | `./pair.sh` | Find an unpaired camera and pair it. |
-| `./pair.sh --wifi` | 📶 First set up the camera's Wi-Fi over Bluetooth, all in the terminal: pick the network, type the password (hidden), then pair. Needs a Bluetooth adapter on the computer itself. `./install.sh` starts the small helper there; the container never touches the radio. If the computer cannot list Wi-Fi networks, you type the name. |
+| `./pair.sh --wifi` | 📶 First set up the camera's Wi-Fi over Bluetooth, all in the terminal: pick the network, type the password (hidden), then pair. Needs a Bluetooth adapter on the computer itself. `./install.sh` starts the small helper there (and offers to install `bluez` if it is missing); the container never touches the radio. If the computer cannot list Wi-Fi networks, you type the name. **On a Mac** it does the Wi-Fi step, then you finish with the PIN in the Welcome app. |
 | `./pair.sh --name NAME` | Name the camera (letters, digits, `_`). |
 | `./pair.sh --ip ADDR` | Skip the search, use this address. |
 | `./pair.sh --show` | 🔁 Print the Frigate lines again for paired cameras. |
@@ -121,6 +121,7 @@ Three things must cross between the networks. A guest or "client isolation" sett
 | `netatmo-local` command | What it does |
 |---|---|
 | `serve` | Media service without a window. |
+| `wifi-setup` | Wi-Fi setup over Bluetooth from the terminal (Linux and Mac). `--socket PATH` picks the helper's socket. |
 | `gui` / `gui-link` | Setup page / its private link. |
 | `init` | Create a data folder (never replaces one). |
 | `discover` | List cameras on the network. |
@@ -137,6 +138,7 @@ Three things must cross between the networks. A guest or "client isolation" sett
 | `WELCOME_IMAGE`, `WELCOME_NAME`, `WELCOME_VOLUME` | Linux image, container name, data volume. |
 | `WELCOME_ENGINE` | `docker` or `podman`. |
 | `BRIDGE_IP` | The Docker address Frigate uses (for `pair.sh`). |
+| `WELCOME_BT_SOCKET` | Where the Bluetooth helper's socket is, if not the usual place. |
 
 Mac extras in `~/.welcome-local/`: an empty file `debug-bluetooth` gives a detailed log, `wifi-power-no-saving` asks for lower Wi-Fi latency next setup.
 

@@ -19,7 +19,5 @@ jobs:
           cargo +1.100.1 fmt --all -- --check
           cargo +1.100.1 test --locked
           cargo +1.100.1 build --release --locked
-      - name: Test the terminal Wi-Fi client and the Bluetooth helper
-        run: |
-          python3 scripts/platform/test_bt_wifi_cli.py
-          python3 -m unittest scripts/platform/test_bluetooth_helper.py
+      - name: Test the Bluetooth helper
+        run: python3 -m unittest scripts/platform/test_bluetooth_helper.py

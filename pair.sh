@@ -6,7 +6,8 @@
 #   ./pair.sh --ip 192.168.1.50     use this camera address (skip the search)
 #   ./pair.sh --name entrance       name for the camera (letters, digits, underscore)
 #   ./pair.sh --wifi                first set up the camera's Wi-Fi over Bluetooth (needs a Bluetooth adapter
-#                                   on this computer and the helper that ./install.sh starts), then pair
+#                                   on this computer and the helper that ./install.sh starts), then pair.
+#                                   On a Mac it does the Wi-Fi step only; finish in the Welcome app.
 #   ./pair.sh --no-restart          do not restart Welcome afterwards
 #   ./pair.sh --show                print the Frigate lines for cameras already paired (no pairing)
 #   ./pair.sh --import NAME --from FILE [--stream KEY] [--ip ADDRESS]
@@ -33,6 +34,14 @@ while [ $# -gt 0 ]; do
     *) echo "Unknown option: $1 (try --help)"; exit 2 ;;
   esac
 done
+if [ "$wifi" = yes ] && [ "$(uname -s)" = Darwin ]; then
+  bin=${WELCOME_NATIVE_BIN:-$HOME/.welcome-local/current/bin/netatmo-local}
+  [ -x "$bin" ] || { echo "Welcome is not installed on this Mac. Run ./install.sh first."; exit 1; }
+  [ -t 0 ] || { echo "Run this in a terminal: you type the Wi-Fi password here."; exit 1; }
+  "$bin" wifi-setup
+  echo "Now open Welcome (Applications) to finish pairing: it asks for the camera's PIN."
+  exit 0
+fi
 engine=${WELCOME_ENGINE:-$(command -v docker || command -v podman || true)}
 [ -n "$engine" ] || { echo "Docker was not found. On a Mac use the Welcome app instead."; exit 1; }
 
@@ -165,12 +174,8 @@ fi
 
 if [ "$wifi" = yes ]; then
   [ -t 0 ] || { echo "Run this in a terminal: you type the Wi-Fi password and PIN here."; exit 1; }
-  command -v python3 >/dev/null || { echo "This needs python3."; exit 1; }
-  cli="$(dirname -- "$0")/scripts/platform/bt-wifi-cli.py"
-  [ -f "$cli" ] || { echo "Missing $cli (run this from the cloned folder)."; exit 1; }
-  [ "$(uname -s)" = Linux ] || { echo "On a Mac, use the Welcome app for Wi-Fi setup."; exit 1; }
-  sock=${WELCOME_BT_SOCKET:-${XDG_RUNTIME_DIR:-/tmp/welcome-$(id -u)}/welcome-bluetooth/bluetooth.sock}
-  python3 -I "$cli" "$sock" || exit $?
+  # The Wi-Fi step is the program's own `wifi-setup` command (same code on Linux and Mac).
+  "$engine" exec -it "$c" "${nl[@]}" wifi-setup || exit $?
   echo "Waiting for the camera to appear on your network (up to 90 seconds)..."
   attempts=30
 else

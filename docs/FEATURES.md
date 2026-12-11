@@ -47,6 +47,8 @@ support across every platform.
 | F040 | Linux OCI installation | AMD64 scratch-runtime image passed Docker Engine startup/API and persistence smoke; camera playback acceptance pending |
 | F041 | Camera rename and lifecycle management | Acceptance pending |
 | F042 | Independent virtual Apple Home reset | Required; acceptance pending |
+| F043 | Terminal Wi-Fi setup over Bluetooth (`netatmo-local wifi-setup`, `pair.sh --wifi`), same code on Linux and Mac | Unit tested (fake helper) and real-helper scan verified; join on a camera in setup mode pending hardware |
+| F044 | Terminal pairing for servers (`pair.sh`: pair, --show, --import, --release) and Frigate bridge forwarder | Verified on a Frigate host (pair, show, restart, move to cable); import/release of a real camera pending |
 
 Features must not disappear during interface, engine,
 dependency or packaging changes.
