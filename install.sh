@@ -36,7 +36,7 @@ say() { printf '%s\n' "$*"; }
 # installs it in your home folder, adds an icon to Applications and starts it at login.
 # ---------------------------------------------------------------------------------------------
 macos_native() {
-  version=${WELCOME_VERSION:-0.1.5-preview}
+  version=${WELCOME_VERSION:-0.1.6-preview}
   case "$(uname -m)" in arm64) arch=arm64 ;; x86_64) arch=x86_64 ;; *) say "This Mac type ($(uname -m)) is not supported."; exit 1 ;; esac
   base=${WELCOME_RELEASE_URL:-https://github.com/vpsh-code/welcome-local/releases/download/v$version}
   pkg=welcome-local-$version-macos-$arch
