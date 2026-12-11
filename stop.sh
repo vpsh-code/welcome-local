@@ -3,6 +3,7 @@
 set -euo pipefail
 if [ "$(uname -s)" = Darwin ] && [ -f "$HOME/Library/LaunchAgents/local.welcome.app.plist" ]; then
   launchctl bootout "gui/$(id -u)" "$HOME/Library/LaunchAgents/local.welcome.app.plist" >/dev/null 2>&1 || true
+  launchctl bootout "gui/$(id -u)" "$HOME/Library/LaunchAgents/local.welcome.bluetooth.plist" >/dev/null 2>&1 || true
   echo "Stopped. It starts again when you open Welcome from Applications or log in."
   exit 0
 fi

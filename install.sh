@@ -36,18 +36,20 @@ say() { printf '%s\n' "$*"; }
 # installs it in your home folder, adds an icon to Applications and starts it at login.
 # ---------------------------------------------------------------------------------------------
 macos_native() {
-  version=${WELCOME_VERSION:-0.1.6-preview}
+  version=${WELCOME_VERSION:-0.1.7-preview}
   case "$(uname -m)" in arm64) arch=arm64 ;; x86_64) arch=x86_64 ;; *) say "This Mac type ($(uname -m)) is not supported."; exit 1 ;; esac
   base=${WELCOME_RELEASE_URL:-https://github.com/vpsh-code/welcome-local/releases/download/v$version}
   pkg=welcome-local-$version-macos-$arch
   home_dir=$HOME/.welcome-local
   agent=$HOME/Library/LaunchAgents/local.welcome.app.plist
+  btagent=$HOME/Library/LaunchAgents/local.welcome.bluetooth.plist
   app=$HOME/Applications/Welcome.app
   log=$HOME/Library/Logs/welcome-local.log
   uid=$(id -u)
   if [ "$uninstall" = yes ]; then
     launchctl bootout "gui/$uid" "$agent" >/dev/null 2>&1 || true
-    rm -rf "$home_dir" "$agent" "$app"
+    launchctl bootout "gui/$uid" "$btagent" >/dev/null 2>&1 || true
+    rm -rf "$home_dir" "$agent" "$btagent" "$app"
     say "Welcome was removed. Your cameras are kept in $HOME/.local/share/welcome-local-native; delete that folder to erase them."
     exit 0
   fi
@@ -58,7 +60,8 @@ macos_native() {
   say "  4. Start Welcome in the background now and every time you log in ($agent)."
   say "     It can be opened only from this Mac (http://127.0.0.1:1987/) and talks only to your cameras and your browser."
   say "  5. Open your browser. Nothing is sent to the internet except the download in step 1."
-  say "Wi-Fi setup over Bluetooth is not available on macOS yet; add a camera with a network cable."
+  say "  A second small background program talks to the camera over Bluetooth for Wi-Fi setup."
+  say "  macOS will ask once to allow Bluetooth for it. Allow it, or add cameras with a network cable instead."
   say "To stop it: ./stop.sh. To remove it: ./install.sh --uninstall. Your cameras are kept in $HOME/.local/share/welcome-local-native."
   if [ "$dry" = yes ]; then say "Dry run: nothing was changed."; exit 0; fi
   if [ "$yes" != yes ] && [ -t 0 ]; then
@@ -72,6 +75,7 @@ macos_native() {
   (cd "$tmp" && shasum -a 256 -c "$pkg.tar.gz.sha256" >/dev/null) || { say "The download is damaged or was changed. Nothing was installed."; exit 1; }
   say "Checksum matches."
   launchctl bootout "gui/$uid" "$agent" >/dev/null 2>&1 || true
+  launchctl bootout "gui/$uid" "$btagent" >/dev/null 2>&1 || true
   mkdir -p "$home_dir/versions" "$HOME/Library/LaunchAgents" "$HOME/Library/Logs" "$HOME/Applications"
   rm -rf "$home_dir/versions/$version"
   tar -xzf "$tmp/$pkg.tar.gz" -C "$tmp"
@@ -95,6 +99,22 @@ macos_native() {
 </dict></plist>
 PLIST
   chmod 0644 "$agent"
+  if [ -x "$bin/welcome-bluetooth" ]; then
+    cat >"$btagent" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>local.welcome.bluetooth</string>
+  <key>ProgramArguments</key><array><string>$bin/welcome-bluetooth</string></array>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ProcessType</key><string>Background</string>
+  <key>StandardOutPath</key><string>/dev/null</string>
+  <key>StandardErrorPath</key><string>$HOME/Library/Logs/welcome-bluetooth.err</string>
+</dict></plist>
+PLIST
+    chmod 0644 "$btagent"
+  fi
   mkdir -p "$app/Contents/MacOS"
   cat >"$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -115,6 +135,7 @@ PLIST
 #!/bin/sh
 uid=\$(id -u)
 launchctl print "gui/\$uid/local.welcome.app" >/dev/null 2>&1 || launchctl bootstrap "gui/\$uid" "$agent" >/dev/null 2>&1
+[ -f "$btagent" ] && { launchctl print "gui/\$uid/local.welcome.bluetooth" >/dev/null 2>&1 || launchctl bootstrap "gui/\$uid" "$btagent" >/dev/null 2>&1; }
 for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
   curl -fsS -m 2 -o /dev/null http://127.0.0.1:1987/ 2>/dev/null && break
   sleep 1
@@ -124,6 +145,7 @@ open "\${link:-http://127.0.0.1:1987/}"
 LAUNCHER
   chmod 0755 "$app/Contents/MacOS/Welcome"
   codesign --force -s - "$app" >/dev/null 2>&1 || true
+  [ -f "$btagent" ] && launchctl bootstrap "gui/$uid" "$btagent" >/dev/null 2>&1 || true
   launchctl bootstrap "gui/$uid" "$agent" 2>/dev/null || launchctl kickstart -k "gui/$uid/local.welcome.app" >/dev/null 2>&1 || true
   up=no
   for _ in $(seq 1 40); do
