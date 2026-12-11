@@ -3,10 +3,21 @@
 # the small Bluetooth helper used for Wi-Fi setup. Safe to run again.
 #   ./install.sh        start (or restart) and open in your browser
 #   ./stop.sh           stop everything this installer started
+#   ./install.sh --dry-run   show exactly what would happen, change nothing
+#   ./install.sh --yes      do not ask for confirmation
 # Optional environment: WELCOME_IMAGE, WELCOME_VOLUME, WELCOME_NAME,
 #   WELCOME_PROVISION_SSIDS (comma-separated list restricting which Wi-Fi networks may be set up)
 set -euo pipefail
 cd "$(dirname -- "$0")"
+yes=no; dry=no
+for a in "$@"; do
+  case "$a" in
+    --yes|-y) yes=yes ;;
+    --dry-run) dry=yes ;;
+    --help|-h) sed -n '2,9p' "$0"; exit 0 ;;
+    *) echo "Unknown option: $a (try --help)"; exit 2 ;;
+  esac
+done
 image=${WELCOME_IMAGE:-ghcr.io/vpsh-code/welcome-local:preview}
 volume=${WELCOME_VOLUME:-welcome-preview-data}
 name=${WELCOME_NAME:-welcome-local}
@@ -15,6 +26,23 @@ runtime=${XDG_RUNTIME_DIR:-/tmp/welcome-$(id -u)}/welcome-bluetooth
 os=$(uname -s)
 say() { printf '%s\n' "$*"; }
 mkdir -p "$state"
+
+# What this will do, shown before anything changes.
+say "Welcome Local installer. This is what it will do:"
+say "  1. Use Docker or Podman to download the app image ($image), if you do not have it."
+say "  2. Create one storage volume named '$volume' for your camera pairings."
+say "  3. Start one container named '$name' on this computer. It listens only on this computer"
+say "     (http://127.0.0.1:1987/) and talks only to your cameras and your browser."
+say "  4. On Linux with Bluetooth, start a small helper (python3) that lets the app set up camera Wi-Fi."
+say "     It writes a log and a private socket under $state and $runtime."
+say "  5. Open your browser. Nothing is sent to the internet except the image download."
+say "Files outside this folder: only the two folders above. Undo everything with ./stop.sh;"
+say "to also delete your cameras: $(basename "${WELCOME_ENGINE:-docker}") volume rm $volume"
+if [ "$dry" = yes ]; then say "Dry run: nothing was changed."; exit 0; fi
+if [ "$yes" != yes ] && [ -t 0 ]; then
+  printf 'Continue? [Y/n] '; read -r reply
+  case "$reply" in n|N|no|NO) say "Cancelled. Nothing was changed."; exit 0 ;; esac
+fi
 
 # Docker or Podman, whichever is installed (override with WELCOME_ENGINE=podman).
 engine=${WELCOME_ENGINE:-$(command -v docker || command -v podman || true)}
