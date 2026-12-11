@@ -7,7 +7,7 @@
 #   WELCOME_PROVISION_SSIDS (comma-separated list restricting which Wi-Fi networks may be set up)
 set -euo pipefail
 cd "$(dirname -- "$0")"
-image=${WELCOME_IMAGE:-welcome-local:preview}
+image=${WELCOME_IMAGE:-ghcr.io/vpsh-code/welcome-local:preview}
 volume=${WELCOME_VOLUME:-welcome-preview-data}
 name=${WELCOME_NAME:-welcome-local}
 state=${XDG_STATE_HOME:-$HOME/.local/state}/welcome-local
@@ -16,17 +16,25 @@ os=$(uname -s)
 say() { printf '%s\n' "$*"; }
 mkdir -p "$state"
 
-command -v docker >/dev/null || { say "Docker is required: https://docs.docker.com/get-docker/"; exit 1; }
-docker info >/dev/null 2>&1 || { say "Docker is not running. Start it, then run ./install.sh again."; exit 1; }
+# Docker or Podman, whichever is installed (override with WELCOME_ENGINE=podman).
+engine=${WELCOME_ENGINE:-$(command -v docker || command -v podman || true)}
+[ -n "$engine" ] || { say "Docker or Podman is required: https://docs.docker.com/get-docker/ or https://podman.io/"; exit 1; }
+docker() { "$engine" "$@"; }
+docker info >/dev/null 2>&1 || { say "$(basename "$engine") is not running. Start it (for Podman: 'podman machine start'), then run ./install.sh again."; exit 1; }
 
-# 1. The app image. A tarball next to this script (welcome-local-image*.tar.gz) is loaded once.
+# 1. The app image: pulled from the registry, or loaded from a tarball next to this script.
+if ! docker image inspect "$image" >/dev/null 2>&1; then
+  say "Downloading the app image ..."
+  docker pull "$image" >/dev/null 2>&1 || true
+fi
 if ! docker image inspect "$image" >/dev/null 2>&1; then
   tarball=$(ls welcome-local-image*.tar.gz 2>/dev/null | head -1 || true)
   if [ -n "$tarball" ]; then
     say "Loading $tarball ..."
     docker load -i "$tarball" >/dev/null
+    docker image inspect "$image" >/dev/null 2>&1 || docker tag welcome-local:preview "$image"
   else
-    say "The app image '$image' is not installed. Put welcome-local-image*.tar.gz next to this script and run it again."
+    say "Could not download '$image'. Check your internet connection, or put welcome-local-image*.tar.gz next to this script and run it again."
     exit 1
   fi
 fi

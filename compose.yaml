@@ -4,7 +4,7 @@
 # Then open http://127.0.0.1:1987/. The named volume survives container replacement
 # and must not be removed casually.
 x-common: &common
-  image: ${NETATMO_IMAGE:-welcome-local:preview}
+  image: ${NETATMO_IMAGE:-ghcr.io/vpsh-code/welcome-local:preview}
   platform: ${NETATMO_PLATFORM:-linux/amd64}
   network_mode: host
   user: "65532:65532"
@@ -24,7 +24,7 @@ x-common: &common
 services:
   # Runs once before the app: a new Docker volume belongs to root, the app does not.
   prepare:
-    image: ${NETATMO_IMAGE:-welcome-local:preview}
+    image: ${NETATMO_IMAGE:-ghcr.io/vpsh-code/welcome-local:preview}
     user: "0:0"
     network_mode: none
     read_only: true

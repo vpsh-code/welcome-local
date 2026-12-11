@@ -6,8 +6,8 @@ Set up and watch a Netatmo Welcome camera **without the Netatmo cloud or app**. 
 
 ## Try it
 
-1. Install and start [Docker](https://docs.docker.com/get-docker/).
-2. Get the app image file `welcome-local-image-*.tar.gz` from the maintainer and put it in this folder (it is not stored in this repository).
+1. Install and start [Docker](https://docs.docker.com/get-docker/) or [Podman](https://podman.io/) (on a Mac: `podman machine start`).
+2. The installer downloads the app image from the GitHub container registry (`ghcr.io/vpsh-code/welcome-local:preview`). Docker or Podman both work. Without internet, put `welcome-local-image-*.tar.gz` in this folder instead.
 3. Run:
 
    ```
