@@ -170,9 +170,10 @@ explicit request. Physical acceptance and Rust build remain pending.
 
 ## 2026-12-11 additions
 
-- **Apple Home (native).** Needs a separate HAP-only endpoint; the single-engine
-  route is disabled. The QR now comes from the CLI (`apple-home-qr`, `./pair.sh --apple`),
-  computed from `apple.yaml`; the native web page still has no Apple Home panel.
+- **Apple Home.** The page and `./pair.sh --apple` start a separate pairing service (a
+  second supervised engine, or a Compose container); do not run both at once (the port
+  check says so). Not yet tried with a physical iPhone or on a Mac. Releasing a camera
+  leaves its Apple accessory entry in `apple.yaml`.
 - **Frigate from another host.** RTSP listens on loopback. Network sharing with
   an authenticated listener is not implemented; its interaction with the
   enhancement pipeline's loopback RTSP is untested.

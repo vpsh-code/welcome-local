@@ -136,6 +136,8 @@ struct NativeController {
     dir: PathBuf,
     bin: PathBuf,
     child: RefCell<Option<Child>>,
+    // The Apple Home pairing service: a second engine on its own config (apple.yaml).
+    apple: RefCell<Option<Child>>,
     // Held for the entire browser-controller lifetime. Never adopt another engine.
     _session_lock: File,
     uid: u32,
@@ -354,6 +356,7 @@ impl NativeController {
             dir,
             bin,
             child: RefCell::new(None),
+            apple: RefCell::new(None),
             _session_lock: session,
             uid,
         })
@@ -484,7 +487,11 @@ impl NativeController {
         Ok(())
     }
     fn stop(&self) -> Result<()> {
-        let mut slot = self.child.borrow_mut();
+        self.apple_stop()?;
+        Self::terminate(&self.child)
+    }
+    fn terminate(slot: &RefCell<Option<Child>>) -> Result<()> {
+        let mut slot = slot.borrow_mut();
         if let Some(child) = slot.as_mut() {
             if child.try_wait()?.is_none() {
                 // The live Child handle prevents signalling a reused PID.
@@ -507,6 +514,136 @@ impl NativeController {
         }
         *slot = None;
         Ok(())
+    }
+    fn apple_path(&self) -> PathBuf {
+        self.dir.join("apple.yaml")
+    }
+    fn apple_config(&self) -> Option<Value> {
+        let p = self.apple_path();
+        owned_private(&p, self.uid, false).ok()?;
+        load(&p).ok().map(|(_, v)| v)
+    }
+    /// The pairing port once the saved setup is published for the network (`:PORT`).
+    fn apple_port(cfg: &Value) -> Option<u16> {
+        cfg["api"]["listen"]
+            .as_str()?
+            .strip_prefix(':')?
+            .parse()
+            .ok()
+    }
+    fn apple_listening(port: u16) -> bool {
+        std::net::TcpStream::connect_timeout(
+            &std::net::SocketAddr::from(([127, 0, 0, 1], port)),
+            Duration::from_millis(300),
+        )
+        .is_ok()
+    }
+    fn apple_running(&self) -> bool {
+        let Some(port) = self.apple_config().as_ref().and_then(Self::apple_port) else {
+            return false;
+        };
+        let mut slot = self.apple.borrow_mut();
+        let Some(child) = slot.as_mut() else {
+            return false;
+        };
+        matches!(child.try_wait(), Ok(None)) && Self::apple_listening(port)
+    }
+    fn apple_stop(&self) -> Result<()> {
+        Self::terminate(&self.apple)
+    }
+    /// Start the Apple Home service from apple.yaml. Refuses a port another program holds, and
+    /// stops again unless only the pairing steps answer.
+    fn apple_start(&self) -> Result<()> {
+        if self.apple_running() {
+            return Ok(());
+        }
+        self.apple_stop()?;
+        let cfg = self
+            .apple_config()
+            .ok_or_else(|| error("Apple Home is not set up"))?;
+        let port = Self::apple_port(&cfg)
+            .ok_or_else(|| error("Apple Home is not prepared for the network yet"))?;
+        if Self::apple_listening(port) {
+            return Err(error(&format!(
+                "Port {port} is already used by another Apple Home service (an apple container or netatmo-welcome-apple.service?). Stop it first"
+            )));
+        }
+        let mut cmd = Process::new(self.bin.join("go2rtc"));
+        self.ffmpeg_env(&mut cmd)?;
+        let child = cmd
+            .arg("-config")
+            .arg(self.apple_path())
+            .current_dir(&self.dir)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .map_err(|_| error("Could not start the Apple Home service"))?;
+        *self.apple.borrow_mut() = Some(child);
+        for _ in 0..30 {
+            if self.apple_running() {
+                let code = agent()
+                    .get(format!("http://127.0.0.1:{port}/api/config"))
+                    .call()
+                    .map(|r| r.status().as_u16())
+                    .unwrap_or(0);
+                if code == 404 {
+                    return Ok(());
+                }
+                self.apple_stop()?;
+                return Err(error(
+                    "The Apple Home service answers more than pairing, so it was stopped",
+                ));
+            }
+            thread::sleep(Duration::from_millis(200));
+        }
+        self.apple_stop()?;
+        Err(error(
+            "The Apple Home service did not start. Another program may use one of its ports",
+        ))
+    }
+    /// After a restart: bring the service back if Apple Home was set up (best effort).
+    fn apple_resume(&self) {
+        let Some(cfg) = self.apple_config() else {
+            return;
+        };
+        if Self::apple_port(&cfg).is_some() && get_map(&cfg, "homekit").is_ok_and(|m| !m.is_empty())
+        {
+            let _ = self.apple_start();
+        }
+    }
+    /// Prepare one camera for Apple Home and make sure the service answers the iPhone.
+    fn apple_prepare(&self, name: &str) -> Result<()> {
+        check_name(name)?;
+        let key_name = format!("{name}_enhanced");
+        let enabled = self
+            .apple_config()
+            .and_then(|a| {
+                get_map(&a, "homekit")
+                    .ok()
+                    .map(|m| m.contains_key(key(&key_name)))
+            })
+            .unwrap_or(false);
+        // An already added camera is refused before anything is stopped.
+        if enabled {
+            apple_qr_data(&self.path(), name)?;
+        }
+        // The engine rewrites its file when it pairs: stop it while the setup changes.
+        self.apple_stop()?;
+        if !enabled {
+            apple_enable(&self.path(), name)?;
+        }
+        // Every accessory needs its code saved before the port opens to the network.
+        if let Some(a) = self.apple_config() {
+            for k in get_map(&a, "homekit")?.keys().filter_map(Value::as_str) {
+                if let Some(n) = k.strip_suffix("_enhanced") {
+                    let _ = apple_qr_data(&self.path(), n);
+                }
+            }
+        }
+        apple_qr_data(&self.path(), name)?;
+        apple_publish(&self.path())?;
+        self.apple_start()
     }
     fn start(&self) -> Result<()> {
         if self.ready() {
@@ -1023,7 +1160,9 @@ impl NativeController {
     }
     fn start_and_recover(&self) -> Result<()> {
         self.start()?;
-        self.recover()
+        self.recover()?;
+        self.apple_resume();
+        Ok(())
     }
     fn cameras(&self) -> Result<Json> {
         let (_, cfg) = self.config()?;
@@ -1062,7 +1201,7 @@ impl NativeController {
         Ok(
             json!({"native":true,"onboarding":Self::onboarding_capabilities(),"architecture":std::env::consts::ARCH,"installed":true,
             "docker":false,"image":self.bin.join("go2rtc").is_file(),
-            "running":self.ready(),"appleRunning":false,"applePublished":false,
+            "running":self.ready(),"appleRunning":self.apple_running(),"applePublished":self.apple_config().as_ref().and_then(Self::apple_port).is_some(),
             "cameras":self.cameras()?,"pendingPairings":self.pending_pairings()?.len(),"release":"native-preview","publicReleaseBlocked":true,"ports":self.ports()?}),
         )
     }
@@ -1344,7 +1483,11 @@ impl NativeController {
             }
             "/api/apple/state" => {
                 let (_, cfg) = self.config()?;
-                let hk = cfg.get("homekit").and_then(Value::as_mapping);
+                let apple = self.apple_config();
+                let hk = apple
+                    .as_ref()
+                    .and_then(|a| a.get("homekit"))
+                    .and_then(Value::as_mapping);
                 let names: Vec<String> = get_map(&cfg, "streams")?
                     .keys()
                     .filter_map(Value::as_str)
@@ -1353,13 +1496,29 @@ impl NativeController {
                     .collect();
                 let rows: Vec<Json> = names
                     .iter()
-                    .map(|n| json!({"name":n,"enabled":hk.is_some_and(|m| m.contains_key(key(&format!("{n}_enhanced"))))}))
+                    .map(|n| {
+                        let e = hk.and_then(|m| m.get(key(&format!("{n}_enhanced"))));
+                        let paired = e
+                            .and_then(|v| v.get("pairings"))
+                            .and_then(Value::as_sequence)
+                            .is_some_and(|p| !p.is_empty());
+                        json!({"name":n,"enabled":e.is_some(),"paired":paired})
+                    })
                     .collect();
-                Ok(json!({"cameras":rows}))
+                Ok(json!({"cameras":rows,"running":self.apple_running(),
+                    "port":apple.as_ref().and_then(Self::apple_port)}))
             }
-            "/api/apple/prepare" => Err(error(
-                "Apple Home needs its own network endpoint, which is not available in this build yet",
-            )),
+            "/api/apple/prepare" => {
+                let req: NameRequest =
+                    serde_json::from_slice(body).map_err(|_| error("Invalid camera name"))?;
+                self.require_ready()?;
+                let _lock = self.lock()?;
+                let result = self.apple_prepare(&req.name);
+                // Whatever happened, bring a service that was set up before back.
+                self.apple_resume();
+                result?;
+                Ok(json!({"running":self.apple_running()}))
+            }
             "/api/apple/qr" => {
                 let req: NameRequest =
                     serde_json::from_slice(body).map_err(|_| error("Invalid camera name"))?;
@@ -1666,5 +1825,18 @@ fn bluetooth_socket() -> std::path::PathBuf {
             .join(".welcome-local/run/bluetooth.sock")
     } else {
         std::path::PathBuf::from("/run/welcome-bluetooth/bluetooth.sock")
+    }
+}
+
+#[cfg(test)]
+mod apple_tests {
+    use super::*;
+    #[test]
+    fn the_pairing_port_is_known_only_once_published() {
+        let setup: Value = serde_yaml::from_str("api:\n  listen: \"127.0.0.1:1986\"\n").unwrap();
+        let published: Value = serde_yaml::from_str("api:\n  listen: \":1986\"\n").unwrap();
+        assert_eq!(NativeController::apple_port(&setup), None);
+        assert_eq!(NativeController::apple_port(&published), Some(1986));
+        assert!(!NativeController::apple_listening(1)); // nothing listens on port 1
     }
 }

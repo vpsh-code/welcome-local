@@ -69,7 +69,7 @@ With a Bluetooth adapter, add `--wifi` and it does the Wi-Fi setup first (`./pai
 | `./pair.sh --release NAME` | 🔓 Ask the camera to forget Welcome (keys backed up first), so it can be paired again. |
 | `./pair.sh --list` | 📋 The cameras in Welcome, and the cameras seen on the network (unpaired, in Welcome, or paired to something else). |
 | `./pair.sh --release NAME --force` | Remove the entry **without asking the camera** (it was reset, is off or is gone). Keys are backed up first. |
-| `./pair.sh --apple NAME` | 🍎 Add a paired camera to the Apple Home app: prints a QR code to scan with the iPhone. `--apple all` does every camera in one go (Linux/Docker, [details](#-add-a-camera-to-apple-home)). |
+| `./pair.sh --apple NAME` | 🍎 Add a paired camera to the Apple Home app: prints a QR code to scan with the iPhone. `--apple all` does every camera in one go (Linux/Docker, [details](#-add-a-camera-to-apple-home)). The page does the same under **Apple Home**. |
 | `./pair.sh --update` | 🔄 Update Welcome and these scripts. |
 | `./pair.sh --yes` | Skip the "are you sure?" questions (never the PIN). |
 
@@ -90,22 +90,27 @@ Paste what it prints into Frigate's `config.yml` and restart Frigate. 🔒 A sma
 
 ## 🍎 Add a camera to Apple Home
 
-The camera must already be paired with Welcome. Then, on the Linux computer that runs Welcome:
+The camera must already be paired with Welcome. There are two ways. Both give the same code, and you can use either, but not both at once.
+
+**🖥 In the page (Linux and Mac):** open the camera, then **Apple Home → Add to Apple Home**. Welcome starts its Apple Home service and opens the pairing port (1986) on your home network. Then it shows a **QR code**. On the iPhone, on the same network: **Home → + → Add Accessory**, scan the code (or enter the 8-digit code under it). The service starts again by itself after a restart. The Mac runs the same code as Linux, but I have only checked it end to end on Linux. A Mac may ask once to allow incoming connections.
+
+**⌨️ In the terminal (Linux with Docker):**
 
 ```sh
-./pair.sh --apple door
+./pair.sh --apple door       # one camera
+./pair.sh --apple all        # every camera: one restart, one QR code per camera
 ```
 
-It prepares the camera for Apple Home (once), asks before it opens the pairing port (1986) on your home network, starts the small Apple service and prints a **QR code** in the terminal. On the iPhone, on the same network: **Home → + → Add Accessory**, scan the code (or **Enter Code Manually** and type the 8-digit code printed under it).
+It prepares the camera (once), asks before it opens the pairing port, starts the Apple service as a Compose container and prints the QR code in the terminal.
 
-- 🔒 The code is worked out from the saved setup, so it needs no running service and appears in no log. Treat it like a password: anyone with it can add the camera to *their* Home until you add it. After the iPhone has added the camera, the code no longer applies and the command says so.
-- 🛡 Only the pairing steps are answered on the network. Before it prints the code, the script asks the port from this computer's own address and stops the Apple service if anything else answers.
-- ⚠️ Port 1986 busy (for example an older Apple Home service)? It says so and changes nothing.
-- 📷 **Several cameras:** `./pair.sh --apple all` prepares every camera in Welcome, restarts the Apple service once and prints one QR per camera (cameras already added to a Home are skipped). Scan them one at a time. All cameras share the one pairing port. Adding a camera later restarts the Apple service for a few seconds, which interrupts live views open in the Home app.
-- 🔁 Run it again any time before pairing: it shows the same code. `./pair.sh --yes --apple door` skips the question.
-- Behind the scenes: `netatmo-local apple-home-enable door`, `apple-home-qr door` (prints the QR from the saved setup) and `apple-home-publish` (idempotent), plus `docker compose --profile apple up -d apple`.
+- 🔒 The code is worked out from the saved setup, so it needs no running service and appears in no log. Treat it like a password: anyone with it can add the camera to *their* Home until you add it. After the iPhone has added the camera, the code no longer applies and Welcome says so.
+- 🛡 Only the pairing steps are answered on the network. After it starts the service, Welcome asks the port itself (`/api/config` must return 404) and stops the service if anything else answers.
+- 📷 **Several cameras** share the one pairing port. Scan the codes one at a time. Adding a camera later restarts the Apple service for a few seconds, which interrupts live views open in the Home app. Cameras already added to a Home are skipped.
+- ⚠️ **Port 1986 busy?** Another Apple Home service (an older install, the other of these two ways) holds it. Welcome says so and changes nothing. Stop that one first.
+- 🔁 Asking again before the iPhone has added the camera shows the same code.
+- Behind the scenes: `netatmo-local apple-home-enable door`, `apple-home-qr door` and `apple-home-publish`, plus the Apple service (a Compose container, or a second engine started by the page).
 
-This is **experimental** and Linux/Docker only for now. The web page has no Apple Home panel yet, and Apple Home does not work away from home ([see below](#-what-works)).
+This is **experimental**, and Apple Home does not work away from home ([see below](#-what-works)).
 
 ## 🔄 Update
 
@@ -135,6 +140,7 @@ Want to see Wi-Fi setup work before you change anything at home? Use your phone 
 | Live video and sound | ✅ | ✅ |
 | Enhanced (noise-reduced) audio | ✅ | ✅ |
 | Camera on another network | ✅ with [router rules](#-camera-on-another-network) | ✅ |
+| Add to Apple Home (QR code, [experimental](#-add-a-camera-to-apple-home)) | ✅ page and terminal, at home | page: same code, ⚠️ not yet checked on a Mac |
 
 🚫 No Intel Macs and no Windows.
 

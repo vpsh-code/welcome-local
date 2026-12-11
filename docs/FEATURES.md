@@ -19,7 +19,7 @@ support across every platform.
 | F012 | Low-latency media pipeline | Previously working; baseline needs measurement |
 | F013 | RTSP integration with Frigate | Previously working |
 | F014 | Virtual Apple Home camera | Previously working |
-| F015 | Apple Home QR generation | `apple-home-qr` computes it offline from the saved setup; `./pair.sh --apple NAME` wraps the whole flow (Docker). iPhone enrollment through the wrapper is awaiting a physical test; web page panel still pending |
+| F015 | Apple Home QR generation | `apple-home-qr` computes it offline from the saved setup. The page (Apple Home panel, Linux and Mac) and `./pair.sh --apple NAME` or `--apple all` (Docker) both prepare, start the service and show it. Verified end to end on Linux without an iPhone; physical iPhone and Mac checks pending |
 | F016 | Monitoring-light event diagnostics | Previously implemented |
 | F017 | Automatic native port allocation | Native test passed |
 | F018 | Automatic service startup | Native test passed |

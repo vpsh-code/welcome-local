@@ -2,7 +2,8 @@
   import { api } from './api.js';
   let { cam } = $props();
 
-  let enabled = $state(null);
+  let row = $state(null);
+  let running = $state(false);
   let qr = $state(null);
   let busy = $state(false);
   let error = $state('');
@@ -10,21 +11,26 @@
   async function load() {
     try {
       const r = await api('/api/apple/state', {});
-      enabled = !!(r.cameras || []).find((c) => c.name === cam.name)?.enabled;
+      row = (r.cameras || []).find((c) => c.name === cam.name) || { enabled: false, paired: false };
+      running = !!r.running;
     } catch (e) { error = e.message; }
   }
   load();
 
-  async function enable() {
+  // One step for the person: prepare the camera, open the pairing port, then show the code.
+  async function add() {
     busy = true; error = '';
-    try { await api('/api/apple/prepare', { name: cam.name }); enabled = true; await show(); }
-    catch (e) { error = e.message; }
+    try {
+      await api('/api/apple/prepare', { name: cam.name });
+      await load();
+      qr = await api('/api/apple/qr', { name: cam.name });
+    } catch (e) { error = e.message; await load(); }
     finally { busy = false; }
   }
   async function show() {
     busy = true; error = '';
     try { qr = await api('/api/apple/qr', { name: cam.name }); }
-    catch (e) { error = e.message; }
+    catch (e) { error = e.message; await load(); }
     finally { busy = false; }
   }
 
@@ -42,21 +48,24 @@
 <div class="wrap">
   {#if !cam.enhanced}
     <p class="quiet">Apple Home uses the enhanced stream, which this camera does not have.</p>
-  {:else if enabled === null}
+  {:else if row === null}
     <p class="quiet">Checking…</p>
+  {:else if row.paired}
+    <p class="quiet">This camera is already added to a Home. To add it again, remove it in the Home app first, then reset it here.</p>
   {:else if !qr}
-    {#if enabled}
-      <p class="quiet">Add this camera to Apple Home on your iPhone.</p>
+    {#if row.enabled && running}
+      <p class="quiet">Add this camera to Apple Home on your iPhone, on the same network as this computer.</p>
       <button class="primary" onclick={show} disabled={busy}>Show code</button>
     {:else}
-      <p class="quiet">Apple Home setup is coming in the next update.</p>
+      <p class="quiet">Add this camera to Apple Home on your iPhone. This starts the Apple Home service and opens its pairing port on your network. Only Apple's pairing steps are answered.</p>
+      <button class="primary" onclick={add} disabled={busy}>{busy ? 'Starting…' : 'Add to Apple Home'}</button>
     {/if}
   {:else}
     <svg class="qr" viewBox={`0 0 ${qr.width + 8} ${qr.width + 8}`} role="img" aria-label="Apple Home setup code" shape-rendering="crispEdges">
       <rect width={qr.width + 8} height={qr.width + 8} fill="#fff" />
       <path d={path} fill="#000" />
     </svg>
-    <p class="quiet">Home app → Add Accessory → scan. Or enter <strong>{qr.pin.replace(/(\d{3})(\d{2})(\d{3})/, '$1-$2-$3')}</strong>.</p>
+    <p class="quiet">Home app → Add Accessory → scan. Or enter <strong>{qr.pin.replace(/(\d{3})(\d{2})(\d{3})/, '$1-$2-$3')}</strong>. Keep this code private. It stops working once the camera is added.</p>
     <button class="plain" onclick={() => (qr = null)}>Hide code</button>
   {/if}
   {#if error}<p class="err" role="alert">{error}</p>{/if}
