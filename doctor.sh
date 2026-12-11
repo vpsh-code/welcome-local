@@ -72,17 +72,31 @@ check_network() {
 }
 
 check_app() {
-  head_ "3. What did the app itself find?"
-  found=""
+  head_ "3. What does the app itself see right now?"
+  link=""
   if native_mac; then
-    found=$("$bin/netatmo-local" --data-dir "$data" discover 2>&1 | head -20)
+    link=$("$bin/netatmo-local" gui-link 2>/dev/null)
   elif [ -n "$engine" ] && "$engine" ps --format '{{.Names}}' 2>/dev/null | grep -qx "$name"; then
-    found=$("$engine" exec "$name" /opt/netatmo-welcome-local/netatmo-local discover 2>&1 | head -20)
-  else
-    say "The app is not running, so it found nothing. Run ./install.sh"; return
+    link=$("$engine" exec "$name" /opt/netatmo-welcome-local/netatmo-local gui-link 2>/dev/null)
   fi
-  if [ -n "$found" ]; then printf '%s\n' "$found"; else say "The app found no cameras (the check in 2 shows whether the network does)."; fi
-  say "(Format: name | address | available = ready to add, paired = already set up with someone)"
+  if [ -z "$link" ]; then say "The app is not running, so it found nothing. Run ./install.sh"; return; fi
+  # The private key stays inside this script and is never printed.
+  found=$(curl -fsS -m 40 -H "X-Netatmo-Session: ${link#*#}" -H 'Content-Type: application/json' \
+    -H 'Origin: http://127.0.0.1:1987' -d '{}' http://127.0.0.1:1987/api/discover 2>&1)
+  link=""
+  if [ -z "$found" ]; then say "The app did not answer. See check 1."; return; fi
+  case "$found" in *'"cameras"'*) ;; *) say "The app answered with an error: $(printf '%s' "$found" | cut -c1-200)"; return ;; esac
+  n=$(printf '%s' "$found" | grep -o '"pairingStatus"' | wc -l | tr -d ' ')
+  say "The app sees $n camera(s):"
+  printf '%s' "$found" | awk '{gsub(/\},\{/,"}\n{"); print}' | while IFS= read -r o; do
+    nm=$(printf '%s' "$o" | sed -n 's/.*"name":"\([^"]*\)".*/\1/p')
+    [ -n "$nm" ] || continue
+    ip=$(printf '%s' "$o" | sed -n 's/.*"ip":"\([^"]*\)".*/\1/p')
+    st=$(printf '%s' "$o" | sed -n 's/.*"pairingStatus":"\([^"]*\)".*/\1/p')
+    cf=$(printf '%s' "$o" | sed -n 's/.*"configured":"\([^"]*\)".*/\1/p')
+    say "  $nm | $ip | $st${cf:+ | set up here as '$cf'}"
+  done
+  say "(pairingStatus: ready = can be added, paired = already set up, unknown = could not tell)"
 }
 
 check_blocker() {
