@@ -257,3 +257,6 @@ computer with a Bluetooth adapter; a container or an LXC has none. Mac: use the 
 yet; the Mac finishes pairing in the app (a terminal `pair` next to the running app is untested because of the
 app's pairing record and locks). `install.sh`'s offer to install `bluez` was tested with fake package managers
 and the interactive prompt only; no real apt, dnf, pacman or zypper install has been run.
+
+## Installer: Bluetooth-tools offer misplaced (fixed 2026-12-11)
+The offer was first wired into the Mac installer by mistake and failed with `command not found` on a real Mac; it is Linux-only and now runs on the Linux path. A dry-run test covers both paths.

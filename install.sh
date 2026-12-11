@@ -65,7 +65,6 @@ macos_native() {
   say "  A second small background program talks to the camera over Bluetooth for Wi-Fi setup."
   say "  macOS will ask once to allow Bluetooth for it. Allow it, or add cameras with a network cable instead."
   say "To stop it: ./stop.sh. To remove it: ./install.sh --uninstall. Your cameras are kept in $HOME/.local/share/welcome-local-native."
-  offer_bluetooth_tools
 if [ "$dry" = yes ]; then say "Dry run: nothing was changed."; exit 0; fi
   if [ "$yes" != yes ] && [ -t 0 ]; then
     printf 'Continue? [Y/n] '; read -r reply
@@ -252,6 +251,7 @@ if [ "$os" != Linux ]; then
   desktop_steps
   say "Wi-Fi setup over Bluetooth is not available on $osname yet; add a camera with a network cable."
 fi
+offer_bluetooth_tools
 if [ "$dry" = yes ]; then say "Dry run: nothing was changed."; exit 0; fi
 if [ "$yes" != yes ] && [ -t 0 ]; then
   printf 'Continue? [Y/n] '; read -r reply
