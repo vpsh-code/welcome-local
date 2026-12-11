@@ -245,3 +245,8 @@ restarts and refused to start the engine ("saved connection port is occupied") o
 paired. The forwarder now uses 18554. `pair.sh` also printed the default Docker bridge address
 instead of the Frigate network's gateway; it now reads `.env` or the Frigate container's network.
 Verified on a Frigate host: 1080p H.264 + Opus read from inside the Frigate container.
+
+## Terminal Wi-Fi setup is unproven on a real join
+`pair.sh --wifi` reuses the Bluetooth helper and passes its unit tests and a real scan, but a full run
+(camera in setup mode, password sent, camera joins) has not been exercised on hardware yet. It needs a
+computer with a Bluetooth adapter; a container or an LXC has none. Mac: use the app (the script needs Docker).

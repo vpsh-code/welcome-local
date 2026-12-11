@@ -5,6 +5,8 @@
 #   ./pair.sh                       find the camera, ask its name, ask for the PIN
 #   ./pair.sh --ip 192.168.1.50     use this camera address (skip the search)
 #   ./pair.sh --name entrance       name for the camera (letters, digits, underscore)
+#   ./pair.sh --wifi                first set up the camera's Wi-Fi over Bluetooth (needs a Bluetooth adapter
+#                                   on this computer and the helper that ./install.sh starts), then pair
 #   ./pair.sh --no-restart          do not restart Welcome afterwards
 #   ./pair.sh --show                print the Frigate lines for cameras already paired (no pairing)
 #   ./pair.sh --import NAME --from FILE [--stream KEY] [--ip ADDRESS]
@@ -15,18 +17,19 @@
 # Environment: WELCOME_NAME (container name; found automatically if only one),
 #   BRIDGE_IP (Docker bridge address Frigate uses; found automatically)
 set -euo pipefail
-ip=""; cam=""; restart=yes; show=no; imp=""; from=""; stream=""; rel=""
+ip=""; cam=""; restart=yes; show=no; wifi=no; imp=""; from=""; stream=""; rel=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --ip) ip=${2:?--ip needs an address}; shift 2 ;;
     --name) cam=${2:?--name needs a name}; shift 2 ;;
     --no-restart) restart=no; shift ;;
     --show) show=yes; shift ;;
+    --wifi) wifi=yes; shift ;;
     --import) imp=${2:?--import needs a camera name}; shift 2 ;;
     --from) from=${2:?--from needs a file}; shift 2 ;;
     --stream) stream=${2:?--stream needs a key}; shift 2 ;;
     --release) rel=${2:?--release needs a camera name}; shift 2 ;;
-    --help|-h) sed -n '2,16p' "$0"; exit 0 ;;
+    --help|-h) sed -n '2,18p' "$0"; exit 0 ;;
     *) echo "Unknown option: $1 (try --help)"; exit 2 ;;
   esac
 done
@@ -34,6 +37,9 @@ engine=${WELCOME_ENGINE:-$(command -v docker || command -v podman || true)}
 [ -n "$engine" ] || { echo "Docker was not found. On a Mac use the Welcome app instead."; exit 1; }
 
 c=${WELCOME_NAME:-}
+if [ -z "$c" ] && "$engine" ps --format '{{.Names}}' | grep -qx welcome-local; then
+  c=welcome-local   # the name ./install.sh uses
+fi
 if [ -z "$c" ]; then
   found=$("$engine" ps --format '{{.Names}} {{.Image}}' | awk '$2 ~ /welcome-local/ && $2 !~ /socat/ {print $1}')
   [ "$(printf '%s\n' "$found" | grep -c .)" = 1 ] || { echo "Could not tell which container is Welcome. Set WELCOME_NAME=<container name>. Running: $("$engine" ps --format '{{.Names}}' | tr '\n' ' ')"; exit 1; }
@@ -157,9 +163,28 @@ PY
   exit 0
 fi
 
+if [ "$wifi" = yes ]; then
+  [ -t 0 ] || { echo "Run this in a terminal: you type the Wi-Fi password and PIN here."; exit 1; }
+  command -v python3 >/dev/null || { echo "This needs python3."; exit 1; }
+  cli="$(dirname -- "$0")/scripts/platform/bt-wifi-cli.py"
+  [ -f "$cli" ] || { echo "Missing $cli (run this from the cloned folder)."; exit 1; }
+  [ "$(uname -s)" = Linux ] || { echo "On a Mac, use the Welcome app for Wi-Fi setup."; exit 1; }
+  sock=${WELCOME_BT_SOCKET:-${XDG_RUNTIME_DIR:-/tmp/welcome-$(id -u)}/welcome-bluetooth/bluetooth.sock}
+  python3 -I "$cli" "$sock" || exit $?
+  echo "Waiting for the camera to appear on your network (up to 90 seconds)..."
+  attempts=30
+else
+  attempts=1
+fi
+
 if [ -z "$ip" ]; then
   echo "Looking for cameras (a few seconds)..."
-  list=$(run "$c" "${nl[@]}" discover 2>&1 | grep -F "| available" || true)
+  list=""
+  for _ in $(seq 1 "$attempts"); do
+    list=$(run "$c" "${nl[@]}" discover 2>&1 | grep -F "| available" || true)
+    [ -n "$list" ] && break
+    [ "$attempts" -gt 1 ] && sleep 3
+  done
   [ -n "$list" ] || { have=$(paired_names | tr '\n' ' '); [ -z "$have" ] || echo "Already paired here: $have  (run ./pair.sh --show for their Frigate lines)"; echo "No unpaired camera found. It must be powered, on this network and not paired to anything else. (Cameras that are already paired are not listed.)"; exit 1; }
   n=$(printf '%s\n' "$list" | grep -c .)
   if [ "$n" = 1 ]; then pick=$list; else
@@ -170,6 +195,9 @@ if [ -z "$ip" ]; then
   echo "Found: $pick"
 fi
 case "$ip" in *[!0-9.]*|"") echo "That does not look like an IPv4 address: $ip"; exit 2 ;; esac
+if command -v ip >/dev/null 2>&1 && ! ip -4 -o addr 2>/dev/null | awk '{print $4}' | grep -q "^${ip%.*}\."; then
+  echo "Note: this computer has no address in the camera's network (${ip%.*}.x). Video needs router rules between them: see the README, 'Camera on another network'."
+fi
 
 if [ -z "$cam" ]; then read -r -p "Name for this camera (for example entrance): " cam; fi
 case "$cam" in ""|*[!a-z0-9_]*) echo "Use lower-case letters, digits and underscore only."; exit 2 ;; esac

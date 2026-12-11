@@ -33,7 +33,7 @@ It tells you what it will do and asks first. Then pick a way:
 | | 🖥 Web page | ⌨️ Terminal |
 |---|---|---|
 | For | Mac, Linux desktop | Servers with no screen |
-| Wi-Fi setup | ✅ over Bluetooth | ➖ camera already on the network |
+| Wi-Fi setup | ✅ over Bluetooth | ✅ `--wifi` (needs a Bluetooth adapter), or skip if the camera is already on the network |
 | Add a camera | press **+** | `./pair.sh --name door` |
 | PIN | typed in the page | typed in the terminal (hidden) |
 
@@ -56,11 +56,12 @@ Stuck? 🩺 `./doctor.sh` explains in plain words. Its output has no keys, PINs 
 ./pair.sh --name door
 ```
 
-It finds the camera, asks for the PIN (hidden, never logged), restarts Welcome, checks it, and prints the lines to paste into Frigate.
+With a Bluetooth adapter, add `--wifi` and it does the Wi-Fi setup first (`./pair.sh --wifi --name door`). It finds the camera, asks for the PIN (hidden, never logged), restarts Welcome, checks it, and prints the lines to paste into Frigate.
 
 | Command | What it does |
 |---|---|
 | `./pair.sh` | Find an unpaired camera and pair it. |
+| `./pair.sh --wifi` | 📶 First set up the camera's Wi-Fi over Bluetooth, all in the terminal: pick the network, type the password (hidden), then pair. Needs a Bluetooth adapter on this computer (not a container or VM without one). |
 | `./pair.sh --name NAME` | Name the camera (letters, digits, `_`). |
 | `./pair.sh --ip ADDR` | Skip the search, use this address. |
 | `./pair.sh --show` | 🔁 Print the Frigate lines again for paired cameras. |
