@@ -5,6 +5,7 @@
 #   ./doctor.sh log        only the app's recent log
 #   ./doctor.sh network    only: does this computer see the cameras?
 #   ./doctor.sh app        only: what did the app itself find?
+#   ./doctor.sh bluetooth  only: what the Bluetooth setup helper saw (Mac)
 #   ./doctor.sh blocker    only: can this computer reach the cameras?
 set -uo pipefail
 os=$(uname -s)
@@ -99,6 +100,13 @@ check_app() {
   say "(pairingStatus: ready = can be added, paired = already set up, unknown = could not tell)"
 }
 
+check_bluetooth() {
+  say "== Bluetooth helper =="
+  l=$HOME/Library/Logs/welcome-bluetooth.log
+  if [ ! -f "$l" ]; then say "No Bluetooth log yet. It is only used on a Mac, when you choose Wi-Fi setup."; return; fi
+  say "Last lines (devices the Mac saw while looking for the camera):"
+  tail -n 25 "$l"
+}
 check_blocker() {
   head_ "4. Can this computer reach the cameras?"
   cams=${cams:-$(see_cameras)}
@@ -120,8 +128,8 @@ check_blocker() {
 }
 
 case "$want" in
-  all) check_log; check_network; check_app; check_blocker ;;
-  log) check_log ;; network) check_network ;; app) check_app ;; blocker) check_blocker ;;
-  *) say "Usage: ./doctor.sh [log|network|app|blocker]"; exit 2 ;;
+  all) check_log; check_network; check_app; check_bluetooth; check_blocker ;;
+  log) check_log ;; network) check_network ;; app) check_app ;; bluetooth) check_bluetooth ;; blocker) check_blocker ;;
+  *) say "Usage: ./doctor.sh [log|network|app|bluetooth|blocker]"; exit 2 ;;
 esac
 say ""
