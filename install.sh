@@ -36,7 +36,7 @@ say() { printf '%s\n' "$*"; }
 # installs it in your home folder, adds an icon to Applications and starts it at login.
 # ---------------------------------------------------------------------------------------------
 macos_native() {
-  version=${WELCOME_VERSION:-0.1.19-preview}
+  version=${WELCOME_VERSION:-0.1.20-preview}
   case "$(uname -m)" in arm64) arch=arm64 ;; *) say "Welcome for Mac needs an Apple Silicon Mac (M1 or newer). This one is $(uname -m)."; exit 1 ;; esac
   base=${WELCOME_RELEASE_URL:-https://github.com/vpsh-code/welcome-local/releases/download/v$version}
   pkg=welcome-local-$version-macos-$arch
@@ -125,6 +125,7 @@ PLIST
   <key>CFBundleIdentifier</key><string>local.welcome.app.launcher</string>
   <key>CFBundleExecutable</key><string>Welcome</string>
   <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleIconFile</key><string>Welcome</string>
   <key>CFBundleVersion</key><string>$version</string>
   <key>LSUIElement</key><true/>
   <key>NSLocalNetworkUsageDescription</key><string>Welcome talks to your cameras on your home network.</string>
@@ -144,6 +145,17 @@ link=\$("$bin/netatmo-local" gui-link 2>/dev/null)
 open "\${link:-http://127.0.0.1:1987/}"
 LAUNCHER
   chmod 0755 "$app/Contents/MacOS/Welcome"
+  # Same logo as the page header. Built with the tools macOS ships; skipped quietly if missing.
+  icon_src=$(cd "$(dirname "$0")" && pwd)/assets/welcome-icon.png
+  if [ -f "$icon_src" ] && command -v iconutil >/dev/null 2>&1 && command -v sips >/dev/null 2>&1; then
+    iconset=$(mktemp -d)/Welcome.iconset; mkdir -p "$iconset" "$app/Contents/Resources"
+    for sz in 16 32 128 256 512; do
+      sips -z $sz $sz "$icon_src" --out "$iconset/icon_${sz}x${sz}.png" >/dev/null 2>&1
+      sips -z $((sz*2)) $((sz*2)) "$icon_src" --out "$iconset/icon_${sz}x${sz}@2x.png" >/dev/null 2>&1
+    done
+    iconutil -c icns "$iconset" -o "$app/Contents/Resources/Welcome.icns" >/dev/null 2>&1 || true
+    rm -rf "$(dirname "$iconset")"
+  fi
   codesign --force -s - "$app" >/dev/null 2>&1 || true
   [ -f "$btagent" ] && launchctl bootstrap "gui/$uid" "$btagent" >/dev/null 2>&1 || true
   launchctl bootstrap "gui/$uid" "$agent" 2>/dev/null || launchctl kickstart -k "gui/$uid/local.welcome.app" >/dev/null 2>&1 || true

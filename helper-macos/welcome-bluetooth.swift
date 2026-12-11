@@ -58,9 +58,15 @@ func parseNetworkRecord(_ data: [UInt8]) -> CameraNetwork? {
 func le16(_ v: Int) -> [UInt8] { [UInt8(v & 255), UInt8((v >> 8) & 255)] }
 func le32(_ v: UInt32) -> [UInt8] { (0..<4).map { UInt8((v >> (8 * UInt32($0))) & 255) } }
 
+/// 1 = the camera's default (Wi-Fi power saving), 0 = no saving. Opt in by creating the file
+/// ~/.welcome-local/wifi-power-no-saving before setting up a camera.
+func wifiPowerMode() -> UInt8 {
+    FileManager.default.fileExists(atPath: FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".welcome-local/wifi-power-no-saving").path) ? 0 : 1
+}
+
 func joinRequest(ssid: [UInt8], password: [UInt8], security: UInt8) -> [UInt8] {
     var payload = le32(0) + le32(UInt32(security)) + le32(UInt32(password.count)) + le32(UInt32(ssid.count)) + le32(0) + le32(0)
-    payload += ssid + password + [1]   // Wi-Fi power mode: default
+    payload += ssid + password + [wifiPowerMode()]
     return le16(0x0033) + le16(payload.count) + payload
 }
 
@@ -88,6 +94,9 @@ let logFile: FileHandle? = {
     if !FileManager.default.fileExists(atPath: url.path) { FileManager.default.createFile(atPath: url.path, contents: nil, attributes: [.posixPermissions: 0o600]) }
     return try? FileHandle(forWritingTo: url)
 }()
+/// Frame bytes and nearby network names are logged only when ~/.welcome-local/debug-bluetooth exists.
+let verboseLog = FileManager.default.fileExists(atPath: FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".welcome-local/debug-bluetooth").path)
+
 func log(_ message: String) {
     let line = "\(ISO8601DateFormatter().string(from: Date())) \(message)\n"
     FileHandle.standardError.write(Data(line.utf8))
@@ -168,7 +177,7 @@ final class Session: NSObject, IOBluetoothRFCOMMChannelDelegate, IOBluetoothDevi
     var channel: IOBluetoothRFCOMMChannel?
     var device: IOBluetoothDevice?
     let started = Date()
-    func note(_ m: String) { log("  [\(String(format: "%.1f", Date().timeIntervalSince(started)))s] \(m)") }
+    func note(_ m: String) { guard verboseLog else { return }; log("  [\(String(format: "%.1f", Date().timeIntervalSince(started)))s] \(m)") }
     var buffer = [UInt8]()
     var opened = false, openStatus: IOReturn = 0, closed = false
     var sdpDone = false, sdpStatus: IOReturn = 0
@@ -331,7 +340,7 @@ final class Session: NSObject, IOBluetoothRFCOMMChannelDelegate, IOBluetoothDevi
             let command = Int(a[6]) | Int(a[7]) << 8, length = Int(a[8]) | Int(a[9]) << 8
             guard command == 0x003f, length == 4, a.count == 14 else { throw HelperError("Unexpected join result") }
             let status = Int32(bitPattern: UInt32(a[10]) | UInt32(a[11]) << 8 | UInt32(a[12]) << 16 | UInt32(a[13]) << 24)
-            note("join answer code \(status)")
+            log("join: the camera answered with code \(status)")
             guard status == 0 else { throw HelperError("The camera refused that network (code \(status))") }
             log("join: associated; requesting an address")
             try transaction(4, le16(0x0034) + le16(4) + le32(30000))
@@ -397,7 +406,8 @@ func handle(_ request: [String: Any]) -> [String: Any] {
             return ["error": "Unsupported request"]
         }
     } catch {
-        log("\(op): failed: \(error)")
+        let detail = "\(error)"
+        log("\(op): failed: " + (!verboseLog && detail.hasPrefix("The camera cannot see") ? "the camera cannot see the chosen network" : detail))
         return ["error": "\(error)"]
     }
 }

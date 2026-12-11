@@ -109,6 +109,15 @@ check_bluetooth() {
 }
 check_blocker() {
   head_ "4. Can this computer reach the cameras?"
+  if [ "$os" = Darwin ] && [ -x /usr/libexec/ApplicationFirewall/socketfilterfw ]; then
+    fw=$(/usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate 2>/dev/null || true)
+    case "$fw" in
+      *"enabled"*|*"State = 1"*|*"State = 2"*)
+        say "  The macOS firewall is on. If video stays red although the camera is reachable, open System Settings > Network > Firewall > Options"
+        say "  and allow incoming connections for Welcome (the camera sends video to this Mac on UDP 8443)." ;;
+      *) say "  The macOS firewall is off, so it is not blocking video." ;;
+    esac
+  fi
   cams=${cams:-$(see_cameras)}
   [ -n "$cams" ] || { say "No camera seen, so nothing to test. See check 2."; return; }
   while IFS='|' read -r n ip port; do

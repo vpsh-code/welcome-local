@@ -5,11 +5,11 @@ on:
       base_version:
         description: Existing release whose package is reused
         required: true
-        default: "0.1.18-preview"
+        default: "0.1.19-preview"
       version:
         description: New version label
         required: true
-        default: "0.1.19-preview"
+        default: "0.1.20-preview"
 permissions:
   contents: write
 jobs:
@@ -53,5 +53,5 @@ jobs:
           NEW: ${{ inputs.version }}
         run: |
           gh release create "v$NEW" --prerelease --title "$NEW" \
-            --notes "Mac (Apple Silicon): Bluetooth helper lists this Mac's Wi-Fi networks itself and waits properly for the camera's first message, with timing in the log. The rest of the app is the previous release." \
+            --notes "Mac (Apple Silicon): quieter Bluetooth log (detail only on request), an opt-in Wi-Fi no-saving mode, the Welcome app icon (installed by install.sh) and a firewall check in doctor.sh. The camera app itself is still the earlier build; the automatic clearing of a stale unfinished pairing needs the next full build." \
             "welcome-local-$NEW-macos-arm64.tar.gz" "welcome-local-$NEW-macos-arm64.tar.gz.sha256"
