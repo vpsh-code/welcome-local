@@ -58,7 +58,9 @@ else
   c=${WELCOME_NAME:-}
   if [ -z "$c" ] && "$engine" ps --format '{{.Names}}' | grep -qx welcome-local; then c=welcome-local; fi
   if [ -z "$c" ]; then
-    found=$("$engine" ps --format '{{.Names}} {{.Image}}' | awk '$2 ~ /welcome-local/ && $2 !~ /socat/ {print $1}')
+    # The main app is the Compose service "local"; the Apple service uses the same image.
+    found=$("$engine" ps --filter label=com.docker.compose.service=local --format '{{.Names}} {{.Image}}' | awk '$2 ~ /welcome-local/ {print $1}')
+    [ -n "$found" ] || found=$("$engine" ps --format '{{.Names}} {{.Image}}' | awk '$2 ~ /welcome-local/ && $2 !~ /socat/ && $1 !~ /-apple(-[0-9]+)?$/ {print $1}')
     [ "$(printf '%s\n' "$found" | grep -c .)" = 1 ] || { echo "Could not tell which container is Welcome. Set WELCOME_NAME=<container name>. Running: $("$engine" ps --format '{{.Names}}' | tr '\n' ' ')"; exit 1; }
     c=$found
   fi
