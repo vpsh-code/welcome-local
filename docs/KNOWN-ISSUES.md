@@ -238,3 +238,10 @@ explicit request. Physical acceptance and Rust build remain pending.
 - The macOS firewall can silently drop the camera's video; `./doctor.sh` now reports it; the installer does not check it.
 - The Welcome app icon is built at install time from `assets/welcome-icon.png` using macOS tools; not yet seen on a real Mac.
 - Camera Wi-Fi power saving ("default" mode, sent during setup) makes latency to the camera jumpy (4 to 239 ms). Playback is acceptable; a "no-saving" setup option exists in the setup script but is not used by the app. Not yet compared on hardware.
+
+## Frigate forwarder port (fixed 2026-12-11)
+The forwarder first listened on the engine's own port (8554). Welcome probes its ports when it
+restarts and refused to start the engine ("saved connection port is occupied") once a camera was
+paired. The forwarder now uses 18554. `pair.sh` also printed the default Docker bridge address
+instead of the Frigate network's gateway; it now reads `.env` or the Frigate container's network.
+Verified on a Frigate host: 1080p H.264 + Opus read from inside the Frigate container.

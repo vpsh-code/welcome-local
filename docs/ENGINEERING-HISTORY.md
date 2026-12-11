@@ -735,3 +735,16 @@ A camera re-run through Bluetooth setup without a reset stayed paired to this co
 - `./doctor.sh` on a Mac reports whether the macOS firewall is on and what to allow.
 - Opt-in Wi-Fi "no saving" power mode for the next camera setup on a Mac: create `~/.welcome-local/wifi-power-no-saving` first. Default unchanged. Untested on hardware.
 - The Welcome app gets the same icon as the page header (built at install time with macOS tools).
+
+## 2026-12-11 — Frigate host deployment and test-network teardown
+Welcome Local ran in Docker on a Frigate container host (host networking, its own named volume),
+with a forwarder bound only to the Docker bridge so the Frigate container could read the streams.
+Lessons: (1) a forwarder must not use the engine's own port, or the engine refuses to restart once a
+camera exists; (2) the printed Frigate address must come from the Frigate container's network, not the
+default bridge; (3) a camera moved from Wi-Fi to Ethernet is followed by the engine through its mDNS
+announcement even while the saved source still holds the old address (verified across a restart);
+(4) importing an existing pairing needs the camera announced to the machine, so mDNS must be repeated
+into the camera network. Terminal commands added: `pair.sh` (pair), `--show`, `--import`, `--release`.
+The disposable test network (SSID, bridge, DHCP, TEMP rules) was removed after both cameras were back on
+the camera VLAN; a router export was saved first. Real 1080p H.264 + Opus verified from inside the
+Frigate container before and after moving the camera and after a restart.

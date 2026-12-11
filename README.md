@@ -114,7 +114,18 @@ No Intel Macs. Know a gap? That is the invitation below.
 
 Open a camera in the page and choose **Frigate**. The page shows the stream addresses for that camera and a ready-to-paste `go2rtc` and `cameras` block for your Frigate config, with a Copy button. The original stream is `rtsp://HOST:8554/<name>_local`; if enhanced audio is on there is also `<name>_enhanced`.
 
-For now the streams are served on the computer running Welcome only (loopback), so Frigate has to run on that same computer. Serving them to Frigate on another machine needs an authenticated listener, which is not built yet. See [known issues](docs/KNOWN-ISSUES.md).
+**Frigate on the same machine, as a Docker container** (the usual case):
+
+```sh
+echo BRIDGE_IP=172.17.0.1 > .env        # your Frigate network's gateway; see the note in the file
+docker compose -f compose.yaml -f compose.frigate.yaml up -d
+```
+
+Welcome keeps its video on loopback, which a container cannot see. `compose.frigate.yaml` adds a tiny forwarder that listens only on the Docker bridge address, so only containers on that machine can reach it and nothing is opened on your network. Use `rtsp://BRIDGE_IP:8554/<name>_enhanced` in Frigate. Both containers restart with Docker.
+
+**Pairing on a server with no screen:** run `./pair.sh` (or `./install.sh --pair`) on that machine. It finds the unpaired camera, asks for a name and the PIN (typed, never shown or logged), restarts Welcome, checks the engine and prints the exact Frigate lines. Options: `--ip ADDRESS` skips the search, `--name NAME` sets the camera name, `--no-restart` leaves Welcome running, `--show` prints the Frigate lines (and the right address) for cameras that are already paired, so you can always get them again without pairing. `--import NAME --from FILE` takes over a camera that is already paired (for example by go2rtc) using the keys in that file: no PIN, no reset, and the old setup keeps working. `--release NAME` asks the camera to forget Welcome (keys are backed up first), so it can be paired again or moved. Both use the app's own checked code paths.
+
+Frigate on a different machine needs an authenticated listener, which is not built yet ([known issues](docs/KNOWN-ISSUES.md)).
 
 ### What does not work yet
 
