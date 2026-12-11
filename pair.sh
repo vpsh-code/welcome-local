@@ -96,6 +96,8 @@ case "$mode" in
     try_qr() { out=$(tty=-i; nl apple-home-qr "$ap" 2>&1); }
     if ! try_qr; then
       case "$out" in *"Already added"*) echo "$out"; exit 1 ;; esac
+      # Older app images asked a running service for the code; this script needs the newer program.
+      case "$out" in *"local API"*|*"go2rtc API"*) echo "This Welcome app is older than these scripts and cannot show the Apple Home code yet."; echo "Update the app (./update.sh) once a newer image is published, then run this again. Nothing was changed."; exit 1 ;; esac
       first=$out
       if ! made=$(tty=-i; nl apple-home-enable "$ap" 2>&1); then echo "$first"; echo "$made"; exit 1; fi
       try_qr || { echo "$out"; exit 1; }
