@@ -232,7 +232,7 @@ final class Session: NSObject, IOBluetoothRFCOMMChannelDelegate, IOBluetoothDevi
             note("no frame; \(buffer.count) byte(s) waiting, closed=\(closed)")
             throw HelperError(closed ? "The camera closed the connection" : "The camera did not answer in time")
         }
-        note("rx \(result.prefix(12).map { String(format: "%02x", $0) }.joined(separator: " "))\(result.count > 12 ? " …" : "") (\(result.count) bytes)")
+        note("rx \(result.prefix(24).map { String(format: "%02x", $0) }.joined(separator: " "))\(result.count > 24 ? " …" : "") (\(result.count) bytes)")
         return result
     }
     func close() { _ = channel?.close(); channel = nil; _ = device?.closeConnection(); device = nil }
