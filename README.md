@@ -110,6 +110,16 @@ Mac extras, in `~/.welcome-local/`: create an empty file `debug-bluetooth` for a
 
 No Intel Macs. Know a gap? That is the invitation below.
 
+### Using it with Frigate
+
+Open a camera in the page and choose **Frigate**. The page shows the stream addresses for that camera and a ready-to-paste `go2rtc` and `cameras` block for your Frigate config, with a Copy button. The original stream is `rtsp://HOST:8554/<name>_local`; if enhanced audio is on there is also `<name>_enhanced`.
+
+For now the streams are served on the computer running Welcome only (loopback), so Frigate has to run on that same computer. Serving them to Frigate on another machine needs an authenticated listener, which is not built yet. See [known issues](docs/KNOWN-ISSUES.md).
+
+### What does not work yet
+
+- **Apple Home over WireGuard (away from home).** Sharing a camera into Apple Home works on the home network, but sending the stream through a WireGuard tunnel to the Home app does not. Direct TCP to the camera works through the tunnel; the HomeKit video session does not complete. We tested two WireGuard setups and several mDNS approaches and could not make it work without an Apple Home hub. The evidence is in [docs/RESEARCH-HOMEKIT-VPN.md](docs/RESEARCH-HOMEKIT-VPN.md). If you find the missing piece, please say so.
+
 ### Cameras on another network
 
 The computer needs to reach the camera on **TCP 5001**, the camera needs to send video back on **UDP 8443**, and **mDNS (UDP 5353)** has to cross between the two networks so the camera can be found. A guest or "client isolation" setting blocks all three. The app says "Different networks" and lists these when it notices.
