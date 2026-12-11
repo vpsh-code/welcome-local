@@ -24,31 +24,54 @@ name=${WELCOME_NAME:-welcome-local}
 state=${XDG_STATE_HOME:-$HOME/.local/state}/welcome-local
 runtime=${XDG_RUNTIME_DIR:-/tmp/welcome-$(id -u)}/welcome-bluetooth
 os=$(uname -s)
+case "$os" in Darwin) osname=macOS ;; MINGW*|MSYS*|CYGWIN*) osname=Windows ;; *) osname=$os ;; esac
 say() { printf '%s\n' "$*"; }
-mkdir -p "$state"
+
+# Which container tool is installed (override with WELCOME_ENGINE=podman).
+engine=${WELCOME_ENGINE:-$(command -v docker || command -v podman || true)}
+docker() { "$engine" "$@"; }
+desktop_steps() {
+  say "  1. Open Docker Desktop and wait until it says it is running."
+  say "  2. Open Settings, then Resources, then Network."
+  say "  3. Turn on 'Enable host networking' and 'Use kernel networking for UDP'."
+  say "  4. Click 'Apply & restart', then run ./install.sh again."
+}
+if [ "$os" != Linux ] && [ "$(basename "${engine:-none}")" != docker ]; then
+  say "Welcome needs Docker Desktop on this computer ($osname)."
+  [ -n "$engine" ] && say "Podman does not work for Welcome here: it cannot share this computer's network with the camera."
+  say "Install it from https://www.docker.com/products/docker-desktop/ , open it once, then:"
+  desktop_steps
+  exit 1
+fi
+[ -n "$engine" ] || { say "Welcome needs Docker. Install it from https://docs.docker.com/get-docker/ , start it, then run ./install.sh again."; exit 1; }
 
 # What this will do, shown before anything changes.
+bt_possible=no
+[ "$os" = Linux ] && command -v bluetoothctl >/dev/null && ls /sys/class/bluetooth 2>/dev/null | grep -q . && bt_possible=yes
 say "Welcome Local installer. This is what it will do:"
-say "  1. Use Docker or Podman to download the app image ($image), if you do not have it."
-say "  2. Create one storage volume named '$volume' for your camera pairings."
-say "  3. Start one container named '$name' on this computer. It listens only on this computer"
-say "     (http://127.0.0.1:1987/) and talks only to your cameras and your browser."
-say "  4. On Linux with Bluetooth, start a small helper (python3) that lets the app set up camera Wi-Fi."
-say "     It writes a log and a private socket under $state and $runtime."
-say "  5. Open your browser. Nothing is sent to the internet except the image download."
-say "Files outside this folder: only the two folders above. Undo everything with ./stop.sh;"
-say "to also delete your cameras: $(basename "${WELCOME_ENGINE:-docker}") volume rm $volume"
+say "  1. Download the Welcome app ($image) with $(basename "$engine"), if you do not have it yet."
+say "  2. Create one storage space named '$volume' that keeps your camera connections."
+say "  3. Start the Welcome app. It can be opened only from this computer (http://127.0.0.1:1987/)"
+say "     and talks only to your cameras and your browser."
+if [ "$bt_possible" = yes ]; then
+  say "  4. This computer has Bluetooth, so it also starts a small background program (Python) that lets"
+  say "     Welcome send your Wi-Fi details to a camera over Bluetooth. Its files are in $state."
+fi
+say "  $([ "$bt_possible" = yes ] && echo 5 || echo 4). Open your browser. Nothing is sent to the internet except the app download."
+say "To stop: ./stop.sh. To also erase your cameras: $(basename "$engine") volume rm $volume"
+if [ "$os" != Linux ]; then
+  say "Before this works, Docker Desktop needs to be running with these settings:"
+  desktop_steps
+  say "Wi-Fi setup over Bluetooth is not available on $osname yet; add a camera with a network cable."
+fi
 if [ "$dry" = yes ]; then say "Dry run: nothing was changed."; exit 0; fi
 if [ "$yes" != yes ] && [ -t 0 ]; then
   printf 'Continue? [Y/n] '; read -r reply
   case "$reply" in n|N|no|NO) say "Cancelled. Nothing was changed."; exit 0 ;; esac
 fi
+docker info >/dev/null 2>&1 || { say "$(basename "$engine") is not running. Start it, wait until it says it is running, then run ./install.sh again."; exit 1; }
 
-# Docker or Podman, whichever is installed (override with WELCOME_ENGINE=podman).
-engine=${WELCOME_ENGINE:-$(command -v docker || command -v podman || true)}
-[ -n "$engine" ] || { say "Docker or Podman is required: https://docs.docker.com/get-docker/ or https://podman.io/"; exit 1; }
-docker() { "$engine" "$@"; }
-docker info >/dev/null 2>&1 || { say "$(basename "$engine") is not running. Start it (for Podman: 'podman machine start'), then run ./install.sh again."; exit 1; }
+mkdir -p "$state"
 
 # 1. The app image: pulled from the registry, or loaded from a tarball next to this script.
 if ! docker image inspect "$image" >/dev/null 2>&1; then
@@ -83,7 +106,7 @@ PY
   fi
   bluetooth=yes
 else
-  say "Wi-Fi setup over Bluetooth is not available on this computer yet: use a network cable to add a camera."
+  :
 fi
 
 # 3. One-time ownership fix: a new Docker volume belongs to root, the app does not.
@@ -109,12 +132,12 @@ done
 if ! curl -fsS -m 3 -o /dev/null http://127.0.0.1:1987/ 2>/dev/null; then
   docker rm -f "$name" >/dev/null 2>&1 || true
   if [ "$os" != Linux ]; then
-    say "Welcome could not start on $os yet."
+    say "Welcome could not start on $osname yet."
     say "Docker Desktop and Podman run containers inside a hidden Linux machine, so the page and the camera"
-    say "connection do not reach this computer. A native $os version is needed; it is not available yet."
+    say "connection do not reach this computer. A native $osname version is needed; it is not available yet."
     case "$(basename "$engine")" in
-      docker) say "You can try Docker Desktop 4.34 or newer: Settings > Resources > Network > Enable host networking, restart Docker, run ./install.sh again." ;;
-      podman) say "Podman has no setting that fixes this." ;;
+      docker) say "Check these Docker Desktop settings, then run ./install.sh again:"; desktop_steps
+              say "If the page still does not open, Docker Desktop cannot give Welcome access to your network on this computer." ;;
     esac
   else
     say "Welcome started but its page is not reachable at http://127.0.0.1:1987/. Run: $(basename "$engine") logs $name"
