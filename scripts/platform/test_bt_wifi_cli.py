@@ -17,7 +17,8 @@ SPEC.loader.exec_module(cli)
 class FakeHelper:
     """Speaks the helper's one-JSON-line protocol."""
 
-    def __init__(self, path, join_reply):
+    def __init__(self, path, join_reply, no_listing=False):
+        self.no_listing = no_listing
         self.requests = []
         self.join_reply = join_reply
         self.server = socket.socket(socket.AF_UNIX)
@@ -37,6 +38,8 @@ class FakeHelper:
                 op = req["op"]
                 if op == "scan":
                     reply = {"cameras": [{"address": "AA:BB:CC:DD:EE:FF"}]}
+                elif op == "wifi-scan" and self.no_listing:
+                    reply = {"error": "This computer cannot list Wi-Fi networks."}
                 elif op == "wifi-scan":
                     reply = {"networks": [{"ssid": "Home", "signal": 70, "allowed": True},
                                           {"ssid": "Other", "signal": 40, "allowed": True}]}
@@ -48,10 +51,10 @@ class FakeHelper:
         self.server.close()
 
 
-def run(join_reply, answers):
+def run(join_reply, answers, no_listing=False):
     with tempfile.TemporaryDirectory() as d:
         path = os.path.join(d, "b.sock")
-        helper = FakeHelper(path, join_reply)
+        helper = FakeHelper(path, join_reply, no_listing)
         out = io.StringIO()
         real_stdin = cli.sys.stdin
         cli.sys.stdin = io.StringIO(answers)
@@ -88,6 +91,12 @@ class BtWifiCli(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("8 to 63", out)
         self.assertFalse(any(r["op"] == "join" for r in reqs))
+
+    def test_a_server_that_cannot_list_networks_lets_you_type_the_name(self):
+        code, out, reqs = run({"joined": True}, "TypedNet\nsecret-password-123\n", no_listing=True)
+        self.assertEqual(code, 0)
+        self.assertEqual(reqs[-1]["ssid"], "TypedNet")
+        self.assertIn("type the network name", out.lower())
 
     def test_missing_helper_gives_a_plain_message(self):
         out = io.StringIO()

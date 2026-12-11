@@ -250,3 +250,4 @@ Verified on a Frigate host: 1080p H.264 + Opus read from inside the Frigate cont
 `pair.sh --wifi` reuses the Bluetooth helper and passes its unit tests and a real scan, but a full run
 (camera in setup mode, password sent, camera joins) has not been exercised on hardware yet. It needs a
 computer with a Bluetooth adapter; a container or an LXC has none. Mac: use the app (the script needs Docker).
+- The Linux Bluetooth helper is started by `./install.sh` (not a boot service): after a reboot run `./install.sh` again before using Wi-Fi setup. A systemd user unit would fix this.

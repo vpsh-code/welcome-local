@@ -61,7 +61,7 @@ With a Bluetooth adapter, add `--wifi` and it does the Wi-Fi setup first (`./pai
 | Command | What it does |
 |---|---|
 | `./pair.sh` | Find an unpaired camera and pair it. |
-| `./pair.sh --wifi` | 📶 First set up the camera's Wi-Fi over Bluetooth, all in the terminal: pick the network, type the password (hidden), then pair. Needs a Bluetooth adapter on this computer (not a container or VM without one). |
+| `./pair.sh --wifi` | 📶 First set up the camera's Wi-Fi over Bluetooth, all in the terminal: pick the network, type the password (hidden), then pair. Needs a Bluetooth adapter on the computer itself. `./install.sh` starts the small helper there; the container never touches the radio. If the computer cannot list Wi-Fi networks, you type the name. |
 | `./pair.sh --name NAME` | Name the camera (letters, digits, `_`). |
 | `./pair.sh --ip ADDR` | Skip the search, use this address. |
 | `./pair.sh --show` | 🔁 Print the Frigate lines again for paired cameras. |

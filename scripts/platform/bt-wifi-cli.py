@@ -85,8 +85,9 @@ def main(argv=None):
     print("Looking at the Wi-Fi networks this computer can see (2.4 GHz only: the camera cannot use 5 GHz)...")
     nets = call(args.socket, {"op": "wifi-scan"})
     if "error" in nets:
-        print(nets["error"])
-        return 1
+        # A server often has no Wi-Fi card or NetworkManager to list networks: the name can be typed.
+        print(nets["error"] + " You can type the network name instead.")
+        nets = {}
     usable = [n for n in nets.get("networks", []) if n.get("allowed", True)]
     if usable:
         net = choose(ask, usable, lambda n: f"{n['ssid']}  (signal {n['signal']})", "Which network? ")
@@ -94,7 +95,7 @@ def main(argv=None):
             return 1
         ssid = net["ssid"]
     else:
-        ssid = ask.line("No 2.4 GHz WPA2 network seen. Type the network name: ").strip()
+        ssid = ask.line("Type the network name (2.4 GHz, WPA2): ").strip()
     if not 1 <= len(ssid.encode()) <= 32:
         print("A Wi-Fi name is 1 to 32 characters.")
         return 1

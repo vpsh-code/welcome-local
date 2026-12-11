@@ -7,3 +7,4 @@
 - `pair.sh --import` / `--release`: terminal wrappers over the app's own import and authenticated-release endpoints (session token kept in a 0600 temp file, never printed). Verified on a Frigate host: auth path works (release of an unknown camera is refused with no change); a real import needs the camera's network announced to the machine (mDNS) and is pending hardware.
 - Public README rewritten: shorter, icon-led, two clear ways (web page / terminal), a new "two ways" picture, details folded away.
 - `pair.sh --wifi`: Wi-Fi setup over Bluetooth from the terminal (`scripts/platform/bt-wifi-cli.py`), then pairing. Source + unit tests (fake helper, 5 pass) + real-helper scan and network listing verified; the full join on a camera in setup mode is pending hardware acceptance.
+- `pair.sh --wifi`: when the computer cannot list Wi-Fi networks (no card or NetworkManager), the network name is typed instead of stopping (test added, 6 pass).
