@@ -134,3 +134,4 @@ Single "Add a camera" entry point with existing connection, Ethernet/LAN,
 Bluetooth and USB methods; per-camera pairing status; capability reporting
 for the optional Bluetooth host helper. Source and unit tested only. Screen
 inspection, Bluetooth helper and physical acceptance pending. USB unavailable.
+| F045 | `update.sh`: one update command for Mac, one-container and Docker Compose installs; `pair.sh --release NAME --force` | Dry-run tested (fake docker); real run pending |

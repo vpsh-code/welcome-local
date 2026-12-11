@@ -21,6 +21,8 @@ jobs:
           cargo +1.100.1 build --release --locked
       - name: Installer dry run (Linux and simulated Mac)
         run: ./scripts/test-install-dry-run.sh
+      - name: Update script dry run (Compose, one container, none)
+        run: ./scripts/test-update-dry-run.sh
       - name: Test the Bluetooth helper
         run: python3 -m unittest scripts/platform/test_bluetooth_helper.py
   test-macos:

@@ -68,6 +68,8 @@ With a Bluetooth adapter, add `--wifi` and it does the Wi-Fi setup first (`./pai
 | `./pair.sh --import NAME --from FILE` | 📥 Take over a camera that is **already paired** (for example by go2rtc). No PIN, no reset, the old setup keeps working. |
 | `./pair.sh --release NAME` | 🔓 Ask the camera to forget Welcome (keys backed up first), so it can be paired again. |
 | `./pair.sh --list` | 📋 The cameras in Welcome, and the cameras seen on the network (unpaired, in Welcome, or paired to something else). |
+| `./pair.sh --release NAME --force` | Remove the entry **without asking the camera** (it was reset, is off or is gone). Keys are backed up first. |
+| `./pair.sh --update` | 🔄 Update Welcome and these scripts. |
 | `./pair.sh --yes` | Skip the "are you sure?" questions (never the PIN). |
 
 ## 🎞 Use it with Frigate
@@ -75,6 +77,7 @@ With a Bluetooth adapter, add `--wifi` and it does the Wi-Fi setup first (`./pai
 On the same machine, with Frigate in Docker:
 
 ```sh
+git clone https://github.com/vpsh-code/welcome-local && cd welcome-local
 echo BRIDGE_IP=172.17.0.1 > .env      # your Frigate network's gateway
 docker compose -f compose.yaml -f compose.frigate.yaml up -d
 ./pair.sh --name door                 # prints the Frigate lines
@@ -83,6 +86,14 @@ docker compose -f compose.yaml -f compose.frigate.yaml up -d
 Paste what it prints into Frigate's `config.yml` and restart Frigate. 🔒 A small forwarder listens **only** on the Docker bridge, so nothing is opened on your network. On a desktop, the page's **Frigate** panel shows the same lines with a Copy button. 🔁 Lost them? `./pair.sh --show`.
 
 ⏳ Frigate on a *different* machine needs a login on the stream. Not built yet.
+
+## 🔄 Update
+
+```sh
+./update.sh
+```
+
+One command for every setup: a Mac, the one-container install, or Docker Compose next to Frigate. It refreshes these scripts, pulls the newest app and restarts **only Welcome** (never Frigate). Your cameras are kept. `./update.sh --dry-run` shows what it would do first. Also available as `./pair.sh --update` and `./install.sh --update`.
 
 ## 🧪 Try it without touching your router
 

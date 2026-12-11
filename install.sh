@@ -7,12 +7,14 @@
 #   ./install.sh --yes      do not ask for confirmation
 #   ./install.sh --docker   on macOS, use Docker Desktop instead of the native app
 #   ./install.sh --uninstall  remove the macOS app (your cameras are kept)
+#   ./install.sh --update   update to the newest version; same as ./update.sh
 #   ./install.sh --pair     pair a camera from the terminal (servers); same as ./pair.sh
 # Optional environment: WELCOME_IMAGE, WELCOME_VOLUME, WELCOME_NAME,
 #   WELCOME_PROVISION_SSIDS (comma-separated list restricting which Wi-Fi networks may be set up)
 set -euo pipefail
 cd "$(dirname -- "$0")"
 if [ "${1:-}" = --pair ]; then shift; exec ./pair.sh "$@"; fi
+if [ "${1:-}" = --update ]; then shift; exec ./update.sh "$@"; fi
 yes=no; dry=no; docker_route=no; uninstall=no
 for a in "$@"; do
   case "$a" in
@@ -20,7 +22,7 @@ for a in "$@"; do
     --uninstall) uninstall=yes ;;
     --yes|-y) yes=yes ;;
     --dry-run) dry=yes ;;
-    --help|-h) sed -n '2,13p' "$0"; exit 0 ;;
+    --help|-h) sed -n '2,14p' "$0"; exit 0 ;;
     *) echo "Unknown option: $a (try --help)"; exit 2 ;;
   esac
 done

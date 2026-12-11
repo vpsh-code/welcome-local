@@ -16,6 +16,7 @@
 #   ./pair.sh --release NAME        ask the camera to forget this Welcome (authenticated unpairing; keys
 #                                   are backed up first). It can then be paired again.
 #   ./pair.sh --release NAME --force   remove the entry without asking the camera (it was reset, is off or gone)
+#   ./pair.sh --update              update Welcome and these scripts to the newest version (same as ./update.sh)
 #   ./pair.sh --yes                 skip the "are you sure?" questions (never the PIN)
 # Environment: WELCOME_NAME (container name; found automatically), BRIDGE_IP (the Docker address Frigate
 #   uses to reach Welcome; found automatically), WELCOME_NATIVE_BIN (Mac: the program's path)
@@ -35,7 +36,8 @@ while [ $# -gt 0 ]; do
     --force) force=--force; shift ;;
     --yes|-y) yes=--yes; shift ;;
     --no-restart) shift ;;   # kept so older instructions still work; the app restarts itself
-    --help|-h) sed -n '2,20p' "$0"; exit 0 ;;
+    --update) shift; exec "$(dirname -- "$0")/update.sh" "$@" ;;
+    --help|-h) sed -n '2,21p' "$0"; exit 0 ;;
     *) echo "Unknown option: $1 (try --help)"; exit 2 ;;
   esac
 done

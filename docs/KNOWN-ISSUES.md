@@ -267,3 +267,10 @@ installer dry run is tested for a simulated Mac and in CI on a real macOS runner
 a real Mac with a camera. On Linux they were run against a real app (list, show, a refused release, bad-file
 handling); pairing, import and release of a real camera through them are pending hardware. This replaces the
 earlier note that a terminal `pair` next to the Mac app was untested: the CLI no longer bypasses the app.
+
+## Update script: dry run only, not yet run on a real Compose install
+`update.sh` is tested with a fake Docker (Compose, one container, none) and its Mac branch only hands over to
+`install.sh --yes`. The real replacement was done by hand (the same `docker compose pull` and `up -d`) on the
+Frigate container host; the script itself has not been run there. It cannot update a Compose install whose
+containers were removed (nothing to detect): run `./install.sh` or `docker compose up -d` first. A folder of
+copied files is refreshed from the public repository's main branch, not from a pinned release.

@@ -778,3 +778,11 @@ The owner tested Bluetooth Wi-Fi setup from the Mac page onto an iPhone Personal
 Compatibility (2.4 GHz) instead of reconfiguring the router: it worked first time. Recorded as a safe way
 for anyone to try setup. Findings: forced removal is needed when the computer has left the camera's network
 (Release must reach the camera); video over a hotspot is expected to lag. Not covered: the terminal path.
+
+### Update path for every setup (2026-12-11)
+Updating the Frigate host's Welcome needed hand-given commands, and the copied `pair.sh` there lacked newer
+options (the app had `release --force`, the script did not: a gap in my wrapper). The folder was copied
+files, not a clone, and `install.sh` would have started a second container beside the Compose one.
+Owner asked for the commands to live in the repository. `update.sh` detects the install by Compose labels
+(working directory, config files) rather than guessing, reuses those exact files, and refuses to touch
+anything it does not recognise. Lesson: every app option must be exposed by its wrapper and tested.
