@@ -1,0 +1,159 @@
+# Changelog
+
+## Unreleased
+
+- Public repository now holds the full source: controller, page, engine patches, audio filter sources, both Bluetooth helpers and build scripts, with a Mac build workflow on public runners. `scripts/make-public-source.sh` assembles it and refuses to finish if a personal string or secret is found.
+- New public README with diagrams, plain-language problem statement, command reference and contributor guide.
+- Mac: the Welcome app icon is shipped as a ready-made `.icns` (no macOS tools needed at install time).
+- A stale unfinished-pairing record (camera still advertising as unpaired) is moved aside automatically instead of blocking pairing.
+- Mac: quieter Bluetooth log (debug detail on request), firewall check in `./doctor.sh`, opt-in "no saving" Wi-Fi power mode, Welcome app icon.
+- macOS: Wi-Fi setup over Bluetooth confirmed on a real Mac and camera (pairing and video through to playback). The Welcome app now has the same icon as the page header.
+- macOS: the Bluetooth helper's messages now say what the camera saw ("cannot see X; it sees A, B, C") instead of a generic failure; the app no longer reports every join failure as a password-length problem.
+- Security: go2rtc rebuilt with golang.org/x/net 0.64.0 (two DoS advisories); serde 1.0.230.
+- Licence: MIT OR Apache-2.0, third-party credits, /licenses in the image.
+- macOS: enhanced audio and Bluetooth Wi-Fi setup (preview, unverified on hardware).
+- Reset card waits and lists paired cameras instead of blaming one at once.
+- Fix: Release no longer fails with "Invalid local configuration mapping" when the last camera is released.
+- Remove is now Release: the camera is asked to delete this computer's pairing, so it can be added on another computer without a factory reset.
+- Waiting text removed everywhere; reset instructions redesigned; docs/DESIGN-PRINCIPLES.md.
+- The Add screen shows step-by-step reset instructions when a camera is already set up with something else.
+- install.sh lists what it will do before changing anything, asks to continue, and supports --dry-run and --yes.
+- install.sh and stop.sh support Docker and Podman and pull from ghcr.io.
+
+## Unreleased (private)
+
+- Onboarding GUI: single "Add a camera" control revealing existing connection, Ethernet/LAN, Bluetooth and USB methods; Cameras is the landing view; installation checks moved to Settings; preview wording removed from primary views.
+- Native controller reports onboarding capabilities and per-camera pairing status; adds a local `/api/bluetooth` route that forwards to an optional host helper socket. No Bluetooth transport security is claimed; USB provisioning is unavailable.
+- Already-paired cameras now return guidance to use an existing authorized connection. No reset or unpair is performed.
+- Onboarding smoke test asserts a second pairing attempt returns 409.
+- Add `docs/EXISTING-INSTALLATION-ACCEPTANCE.md`, Docker GUI link helper, Bluetooth host helper and `vendor-src/compact-audio` source provenance.
+
+## 0.1.1-private — packaging checkpoint (2026-12-10)
+
+- Add a scratch-runtime Docker packaging path and Docker Desktop host guidance.
+- Add private AMD64 DEB, RPM and standalone package recipes from the retained runtime.
+- Add artifact structure and checksum verification helpers.
+- Record artifact reuse and known acceptance limits; source-reproducible builds and public release remain blocked.
+
+## 0.1.0-private (development preview)
+
+- Preserve the verified go2rtc audio timing fix and DeepFilterNet LADSPA binary by SHA-256.
+- Add Rust discovery, PIN pairing, enhanced stream generation, status, repair and offline Apple Home QR management.
+- Add Debian 12 native packaging and an amd64 private container baseline.
+- Use private persistent configuration and loopback-only administration by default.
+- Add source tests, checksums, documentation and release gates.
+
+Standalone hardware tests, complete distribution licences, security-updated baseline and public release are outstanding.
+
+### Graphical private preview
+
+- Added a local graphical Docker setup controller, browser assets and optional Tauri shell.
+- Camera pairing and enhanced streaming reuse the pinned media pipeline.
+- Apple Home QR generation is local; GUI LAN publication remains blocked.
+
+## Modernization checkpoint — 2026-12-08
+
+Unreleased engineering checkpoint, not a production release.
+
+- Updated media and audio dependencies.
+- Preserved Opus pacing and enhanced audio processing.
+- Added native graphical onboarding.
+- Added atomic configuration storage and pairing recovery.
+- Verified cloud-independent Ethernet PIN pairing.
+- Preserved experimental compact distribution recipes.
+- Established canonical feature and regression inventories.
+
+Known blockers: native media playback, monitoring-light
+parity, physical recovery acceptance and release security.
+
+## Modernization checkpoint — 2026-12-08
+
+Unreleased engineering checkpoint, not a production release.
+
+- Updated media and audio dependencies.
+- Preserved Opus pacing and enhanced audio processing.
+- Added native graphical onboarding.
+- Added atomic configuration storage and pairing recovery.
+- Verified cloud-independent Ethernet PIN pairing.
+- Preserved experimental compact distribution recipes.
+- Established canonical feature and regression inventories.
+
+Known blockers: native media playback, monitoring-light
+parity, physical recovery acceptance and release security.
+
+## 2026-12-09 — Wireless research checkpoint
+
+- Added reusable Bluetooth Wi-Fi provisioning research utility.
+- Added dynamic RFCOMM service discovery and regression tests.
+- Verified independent wireless onboarding of two physical cameras.
+- Established simultaneous idle wireless latency baseline.
+- Improved failure reporting and diagnostic privacy.
+
+
+## 2026-12-09 — Protocol diagnostics
+
+- Validate HomeKit characteristic responses.
+- Report endpoint negotiation failures explicitly.
+- Add nine response-parser regression cases.
+- Record unresolved physical-camera endpoint rejection.
+
+### 2026-12-09 — Experimental provisioning completion
+
+- Add configurable Wi-Fi power saving.
+- Add explicit DHCP and network-check transactions.
+- Validate network acknowledgements and bound response processing.
+- Add synthetic regression tests.
+- Record same-subnet HomeKit endpoint rejection.
+- Physical validation remains pending.
+
+### Engineering testbed restoration checkpoint
+
+- Added persistent testbed adoption and status reporting.
+- Added resumable production restoration and media verification.
+- Added scoped router cleanup and recovery regression tests.
+- Physical restoration acceptance remains pending.
+
+### Physical testbed restoration acceptance
+
+- Verified two-camera return to production Ethernet.
+- Verified recovery from delayed streaming availability.
+- Verified all four production streams before and after cleanup.
+- Removed all 17 identified experimental router objects.
+- Retained the recovery journal and research evidence.
+- Documented the proposed modular testbed CLI.
+
+### Experimental integrated GUI packaging candidate
+
+Opt-in Docker `gui` mode reuses the native controller and removes external
+`timeout` and `kill` requirements. Default media mode is unchanged.
+Build, shutdown, GUI and physical acceptance remain unverified. Bluetooth
+production integration and Apple Home GUI parity remain outstanding.
+
+### Onboarding entry points and Docker GUI link
+
+Existing authorized RTSP import and LAN pairing are exposed as onboarding
+choices. Bluetooth and USB display explicit unavailable guidance; no new
+credential transport is implemented. Docker startup reports the non-secret
+loopback address; scripts/docker-gui-link.sh retrieves the private link on
+explicit request. Physical acceptance and Rust build remain pending.
+
+### Private Linux onboarding candidate
+
+- Start the shared Linux browser controller by default in Docker. Print its loopback URL and issue the private session through the built-in launcher command.
+- Follow Ethernet discovery through PIN pairing to the selected camera's player. Reuse or import existing authorization and verify HomeKit before starting playback.
+- Cover the private browser API, synthetic HomeKit onboarding and decoded H.264 and Opus in an isolated Docker integration test.
+- Keep Bluetooth and USB credential submission unavailable while transport security and the USB protocol remain unresolved.
+
+## Unreleased
+
+- Add a Svelte-based browser UI (home, add camera, camera page with live view,
+  original/enhanced audio, monitoring light, Frigate config, Apple Home placeholder).
+- Add `/api/verify`, `/api/host` and native Apple routes (enable disabled).
+- Fix original audio in WebRTC (Opus sample-rate match) and the monitoring light.
+- Fold `camera-led` into go2rtc and `container-init` into the controller; drop
+  ffprobe and OpenSSL from the image. Installed size 61.79 → 41.70 MB.
+- Add switchable test Wi-Fi to the engineering testbed.
+- Guided camera setup: finds the camera by network or Bluetooth, lists 2.4 GHz Wi-Fi networks, joins the camera to the chosen network, explains different-network setups, and replaces a stale entry after a reset (credentials are kept in a private backup). A camera that stops answering now shows what to do instead of a raw error.
+- Add-camera screen starts with the connection choice (Wi-Fi over Bluetooth, network cable, USB) and guides through the chosen mode; USB is listed and explains that it is not available yet.
+- New browsers no longer need a key: they show a short code and a browser you already use allows them. Cameras that are still paired but moved (or whose entry was removed) reconnect without a reset or PIN.
+- Docker Compose starts without scripts (`compose.yaml`, optional `compose.bluetooth.yaml`); one-time volume ownership step in the image; first browser trusted automatically; any Wi-Fi network can be set up over Bluetooth.

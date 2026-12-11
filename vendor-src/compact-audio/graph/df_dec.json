@@ -1,0 +1,1633 @@
+{
+  "graph": "df_dec",
+  "inputs": {
+    "emb": [
+      1,
+      1,
+      512
+    ],
+    "c0": [
+      1,
+      64,
+      1,
+      96
+    ]
+  },
+  "outputs": [
+    "coefs",
+    "302"
+  ],
+  "nodes": [
+    {
+      "id": 11,
+      "name": "/df_gru/linear_in/linear_in.0/Reshape",
+      "op": "Reshape",
+      "inputs": [
+        "emb",
+        "/df_gru/linear_in/linear_in.0/Concat_output_0"
+      ],
+      "outputs": [
+        "/df_gru/linear_in/linear_in.0/Reshape_output_0"
+      ],
+      "attributes": {},
+      "output_shapes": [
+        [
+          1,
+          1,
+          8,
+          64
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 12,
+      "name": "/df_gru/linear_in/linear_in.0/Einsum",
+      "op": "Einsum",
+      "inputs": [
+        "/df_gru/linear_in/linear_in.0/Reshape_output_0",
+        "df_gru.linear_in.0.weight"
+      ],
+      "outputs": [
+        "/df_gru/linear_in/linear_in.0/Einsum_output_0"
+      ],
+      "attributes": {
+        "equation": "btgi,gih->btgh"
+      },
+      "output_shapes": [
+        [
+          1,
+          1,
+          8,
+          64
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 20,
+      "name": "/df_gru/linear_in/linear_in.0/Reshape_1",
+      "op": "Reshape",
+      "inputs": [
+        "/df_gru/linear_in/linear_in.0/Einsum_output_0",
+        "/df_gru/linear_in/linear_in.0/Concat_1_output_0"
+      ],
+      "outputs": [
+        "/df_gru/linear_in/linear_in.0/Reshape_1_output_0"
+      ],
+      "attributes": {},
+      "output_shapes": [
+        [
+          1,
+          1,
+          512
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 21,
+      "name": "/df_gru/linear_in/linear_in.1/Relu",
+      "op": "Relu",
+      "inputs": [
+        "/df_gru/linear_in/linear_in.0/Reshape_1_output_0"
+      ],
+      "outputs": [
+        "/df_gru/linear_in/linear_in.1/Relu_output_0"
+      ],
+      "attributes": {},
+      "output_shapes": [
+        [
+          1,
+          1,
+          512
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 30,
+      "name": "/df_gru/gru/Transpose",
+      "op": "Transpose",
+      "inputs": [
+        "/df_gru/linear_in/linear_in.1/Relu_output_0"
+      ],
+      "outputs": [
+        "/df_gru/gru/Transpose_output_0"
+      ],
+      "attributes": {
+        "perm": [
+          1,
+          0,
+          2
+        ]
+      },
+      "output_shapes": [
+        [
+          1,
+          1,
+          512
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 35,
+      "name": "/df_gru/gru/GRU",
+      "op": "GRU",
+      "inputs": [
+        "/df_gru/gru/Transpose_output_0",
+        "onnx::GRU_358",
+        "onnx::GRU_359",
+        "onnx::GRU_360",
+        "",
+        "/df_gru/gru/Slice_output_0"
+      ],
+      "outputs": [
+        "/df_gru/gru/GRU_output_0",
+        "/df_gru/gru/GRU_output_1"
+      ],
+      "attributes": {
+        "hidden_size": 512,
+        "linear_before_reset": 1
+      },
+      "output_shapes": [
+        [
+          1,
+          1,
+          1,
+          512
+        ],
+        [
+          1,
+          1,
+          512
+        ]
+      ],
+      "output_types": [
+        "float32",
+        "float32"
+      ],
+      "state_shape": [
+        1,
+        1,
+        512
+      ]
+    },
+    {
+      "id": 36,
+      "name": "/df_gru/gru/Squeeze",
+      "op": "Squeeze",
+      "inputs": [
+        "/df_gru/gru/GRU_output_0"
+      ],
+      "outputs": [
+        "/df_gru/gru/Squeeze_output_0"
+      ],
+      "attributes": {
+        "axes": [
+          1
+        ]
+      },
+      "output_shapes": [
+        [
+          1,
+          1,
+          512
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 41,
+      "name": "/df_gru/gru/GRU_1",
+      "op": "GRU",
+      "inputs": [
+        "/df_gru/gru/Squeeze_output_0",
+        "onnx::GRU_378",
+        "onnx::GRU_379",
+        "onnx::GRU_380",
+        "",
+        "/df_gru/gru/Slice_1_output_0"
+      ],
+      "outputs": [
+        "/df_gru/gru/GRU_1_output_0",
+        "/df_gru/gru/GRU_1_output_1"
+      ],
+      "attributes": {
+        "hidden_size": 512,
+        "linear_before_reset": 1
+      },
+      "output_shapes": [
+        [
+          1,
+          1,
+          1,
+          512
+        ],
+        [
+          1,
+          1,
+          512
+        ]
+      ],
+      "output_types": [
+        "float32",
+        "float32"
+      ],
+      "state_shape": [
+        1,
+        1,
+        512
+      ]
+    },
+    {
+      "id": 42,
+      "name": "/df_gru/gru/Squeeze_1",
+      "op": "Squeeze",
+      "inputs": [
+        "/df_gru/gru/GRU_1_output_0"
+      ],
+      "outputs": [
+        "/df_gru/gru/Squeeze_1_output_0"
+      ],
+      "attributes": {
+        "axes": [
+          1
+        ]
+      },
+      "output_shapes": [
+        [
+          1,
+          1,
+          512
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 47,
+      "name": "/df_gru/gru/GRU_2",
+      "op": "GRU",
+      "inputs": [
+        "/df_gru/gru/Squeeze_1_output_0",
+        "onnx::GRU_398",
+        "onnx::GRU_399",
+        "onnx::GRU_400",
+        "",
+        "/df_gru/gru/Slice_2_output_0"
+      ],
+      "outputs": [
+        "/df_gru/gru/GRU_2_output_0",
+        "/df_gru/gru/GRU_2_output_1"
+      ],
+      "attributes": {
+        "hidden_size": 512,
+        "linear_before_reset": 1
+      },
+      "output_shapes": [
+        [
+          1,
+          1,
+          1,
+          512
+        ],
+        [
+          1,
+          1,
+          512
+        ]
+      ],
+      "output_types": [
+        "float32",
+        "float32"
+      ],
+      "state_shape": [
+        1,
+        1,
+        512
+      ]
+    },
+    {
+      "id": 48,
+      "name": "/df_gru/gru/Squeeze_2",
+      "op": "Squeeze",
+      "inputs": [
+        "/df_gru/gru/GRU_2_output_0"
+      ],
+      "outputs": [
+        "/df_gru/gru/Squeeze_2_output_0"
+      ],
+      "attributes": {
+        "axes": [
+          1
+        ]
+      },
+      "output_shapes": [
+        [
+          1,
+          1,
+          512
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 49,
+      "name": "/df_gru/gru/Transpose_1",
+      "op": "Transpose",
+      "inputs": [
+        "/df_gru/gru/Squeeze_2_output_0"
+      ],
+      "outputs": [
+        "/df_gru/gru/Transpose_1_output_0"
+      ],
+      "attributes": {
+        "perm": [
+          1,
+          0,
+          2
+        ]
+      },
+      "output_shapes": [
+        [
+          1,
+          1,
+          512
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 55,
+      "name": "/df_skip/Reshape",
+      "op": "Reshape",
+      "inputs": [
+        "emb",
+        "/df_skip/Concat_output_0"
+      ],
+      "outputs": [
+        "/df_skip/Reshape_output_0"
+      ],
+      "attributes": {},
+      "output_shapes": [
+        [
+          1,
+          1,
+          16,
+          32
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 56,
+      "name": "/df_skip/Einsum",
+      "op": "Einsum",
+      "inputs": [
+        "/df_skip/Reshape_output_0",
+        "df_skip.weight"
+      ],
+      "outputs": [
+        "/df_skip/Einsum_output_0"
+      ],
+      "attributes": {
+        "equation": "btgi,gih->btgh"
+      },
+      "output_shapes": [
+        [
+          1,
+          1,
+          16,
+          32
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 64,
+      "name": "/df_skip/Reshape_1",
+      "op": "Reshape",
+      "inputs": [
+        "/df_skip/Einsum_output_0",
+        "/df_skip/Concat_1_output_0"
+      ],
+      "outputs": [
+        "/df_skip/Reshape_1_output_0"
+      ],
+      "attributes": {},
+      "output_shapes": [
+        [
+          1,
+          1,
+          512
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 65,
+      "name": "/Add",
+      "op": "Add",
+      "inputs": [
+        "/df_gru/gru/Transpose_1_output_0",
+        "/df_skip/Reshape_1_output_0"
+      ],
+      "outputs": [
+        "/Add_output_0"
+      ],
+      "attributes": {},
+      "output_shapes": [
+        [
+          1,
+          1,
+          512
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 82,
+      "name": "/df_convp/df_convp.0/Pad",
+      "op": "Pad",
+      "inputs": [
+        "c0",
+        "/df_convp/df_convp.0/Cast_output_0",
+        "/df_convp/df_convp.0/Constant_8_output_0"
+      ],
+      "outputs": [
+        "/df_convp/df_convp.0/Pad_output_0"
+      ],
+      "attributes": {
+        "mode": "constant"
+      },
+      "output_shapes": [
+        [
+          1,
+          64,
+          5,
+          96
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ],
+      "history_shape": [
+        1,
+        64,
+        4,
+        96
+      ]
+    },
+    {
+      "id": 83,
+      "name": "/df_convp/df_convp.1/Conv",
+      "op": "Conv",
+      "inputs": [
+        "/df_convp/df_convp.0/Pad_output_0",
+        "df_convp.1.weight"
+      ],
+      "outputs": [
+        "/df_convp/df_convp.1/Conv_output_0"
+      ],
+      "attributes": {
+        "dilations": [
+          1,
+          1
+        ],
+        "group": 2,
+        "kernel_shape": [
+          5,
+          1
+        ],
+        "pads": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "strides": [
+          1,
+          1
+        ]
+      },
+      "output_shapes": [
+        [
+          1,
+          10,
+          1,
+          96
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 84,
+      "name": "/df_convp/df_convp.2/Conv",
+      "op": "Conv",
+      "inputs": [
+        "/df_convp/df_convp.1/Conv_output_0",
+        "onnx::Conv_335",
+        "onnx::Conv_336"
+      ],
+      "outputs": [
+        "/df_convp/df_convp.2/Conv_output_0"
+      ],
+      "attributes": {
+        "dilations": [
+          1,
+          1
+        ],
+        "group": 1,
+        "kernel_shape": [
+          1,
+          1
+        ],
+        "pads": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "strides": [
+          1,
+          1
+        ]
+      },
+      "output_shapes": [
+        [
+          1,
+          10,
+          1,
+          96
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 85,
+      "name": "/df_convp/df_convp.4/Relu",
+      "op": "Relu",
+      "inputs": [
+        "/df_convp/df_convp.2/Conv_output_0"
+      ],
+      "outputs": [
+        "/df_convp/df_convp.4/Relu_output_0"
+      ],
+      "attributes": {},
+      "output_shapes": [
+        [
+          1,
+          10,
+          1,
+          96
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 86,
+      "name": "/Transpose",
+      "op": "Transpose",
+      "inputs": [
+        "/df_convp/df_convp.4/Relu_output_0"
+      ],
+      "outputs": [
+        "/Transpose_output_0"
+      ],
+      "attributes": {
+        "perm": [
+          0,
+          2,
+          3,
+          1
+        ]
+      },
+      "output_shapes": [
+        [
+          1,
+          1,
+          96,
+          10
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 87,
+      "name": "/df_fc_a/df_fc_a.0/MatMul",
+      "op": "MatMul",
+      "inputs": [
+        "/Add_output_0",
+        "onnx::MatMul_408"
+      ],
+      "outputs": [
+        "/df_fc_a/df_fc_a.0/MatMul_output_0"
+      ],
+      "attributes": {},
+      "output_shapes": [
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 88,
+      "name": "/df_fc_a/df_fc_a.0/Add",
+      "op": "Add",
+      "inputs": [
+        "df_fc_a.0.bias",
+        "/df_fc_a/df_fc_a.0/MatMul_output_0"
+      ],
+      "outputs": [
+        "/df_fc_a/df_fc_a.0/Add_output_0"
+      ],
+      "attributes": {},
+      "output_shapes": [
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 89,
+      "name": "/df_fc_a/df_fc_a.1/Sigmoid",
+      "op": "Sigmoid",
+      "inputs": [
+        "/df_fc_a/df_fc_a.0/Add_output_0"
+      ],
+      "outputs": [
+        "302"
+      ],
+      "attributes": {},
+      "output_shapes": [
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 101,
+      "name": "/df_out/df_out.0/Reshape",
+      "op": "Reshape",
+      "inputs": [
+        "/Add_output_0",
+        "/df_out/df_out.0/Concat_output_0"
+      ],
+      "outputs": [
+        "/df_out/df_out.0/Reshape_output_0"
+      ],
+      "attributes": {},
+      "output_shapes": [
+        [
+          1,
+          1,
+          16,
+          32
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 102,
+      "name": "/df_out/df_out.0/Einsum",
+      "op": "Einsum",
+      "inputs": [
+        "/df_out/df_out.0/Reshape_output_0",
+        "df_out.0.weight"
+      ],
+      "outputs": [
+        "/df_out/df_out.0/Einsum_output_0"
+      ],
+      "attributes": {
+        "equation": "btgi,gih->btgh"
+      },
+      "output_shapes": [
+        [
+          1,
+          1,
+          16,
+          60
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 110,
+      "name": "/df_out/df_out.0/Reshape_1",
+      "op": "Reshape",
+      "inputs": [
+        "/df_out/df_out.0/Einsum_output_0",
+        "/df_out/df_out.0/Concat_1_output_0"
+      ],
+      "outputs": [
+        "/df_out/df_out.0/Reshape_1_output_0"
+      ],
+      "attributes": {},
+      "output_shapes": [
+        [
+          1,
+          1,
+          960
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 111,
+      "name": "/df_out/df_out.1/Tanh",
+      "op": "Tanh",
+      "inputs": [
+        "/df_out/df_out.0/Reshape_1_output_0"
+      ],
+      "outputs": [
+        "/df_out/df_out.1/Tanh_output_0"
+      ],
+      "attributes": {},
+      "output_shapes": [
+        [
+          1,
+          1,
+          960
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 117,
+      "name": "/Reshape",
+      "op": "Reshape",
+      "inputs": [
+        "/df_out/df_out.1/Tanh_output_0",
+        "/Concat_output_0"
+      ],
+      "outputs": [
+        "/Reshape_output_0"
+      ],
+      "attributes": {},
+      "output_shapes": [
+        [
+          1,
+          1,
+          96,
+          10
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 118,
+      "name": "/Add_1",
+      "op": "Add",
+      "inputs": [
+        "/Reshape_output_0",
+        "/Transpose_output_0"
+      ],
+      "outputs": [
+        "coefs"
+      ],
+      "attributes": {},
+      "output_shapes": [
+        [
+          1,
+          1,
+          96,
+          10
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    }
+  ],
+  "constants": {
+    "/Constant_1_output_0": {
+      "offset": 0,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/Constant_2_output_0": {
+      "offset": 8,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/Constant_3_output_0": {
+      "offset": 16,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/Constant_output_0": {
+      "offset": 24,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/df_convp/df_convp.0/Cast_output_0": {
+      "offset": 32,
+      "bytes": 64,
+      "shape": [
+        8
+      ],
+      "dtype": "<i8"
+    },
+    "/df_convp/df_convp.0/Constant_8_output_0": {
+      "offset": 96,
+      "bytes": 4,
+      "shape": [
+        1
+      ],
+      "dtype": "<f4"
+    },
+    "/df_gru/gru/Constant_10_output_0": {
+      "offset": 100,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/df_gru/gru/Constant_11_output_0": {
+      "offset": 108,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/df_gru/gru/Constant_1_output_0": {
+      "offset": 116,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/df_gru/gru/Constant_2_output_0": {
+      "offset": 124,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/df_gru/gru/Constant_3_output_0": {
+      "offset": 132,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/df_gru/gru/Constant_4_output_0": {
+      "offset": 140,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/df_gru/gru/Constant_5_output_0": {
+      "offset": 148,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/df_gru/gru/Constant_6_output_0": {
+      "offset": 156,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/df_gru/gru/Constant_7_output_0": {
+      "offset": 164,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/df_gru/gru/Constant_8_output_0": {
+      "offset": 172,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/df_gru/gru/Constant_9_output_0": {
+      "offset": 180,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/df_gru/gru/Constant_output_0": {
+      "offset": 188,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/df_gru/linear_in/linear_in.0/Constant_1_output_0": {
+      "offset": 196,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/df_gru/linear_in/linear_in.0/Constant_2_output_0": {
+      "offset": 204,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/df_gru/linear_in/linear_in.0/Constant_3_output_0": {
+      "offset": 212,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/df_gru/linear_in/linear_in.0/Constant_4_output_0": {
+      "offset": 220,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/df_gru/linear_in/linear_in.0/Constant_5_output_0": {
+      "offset": 228,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/df_gru/linear_in/linear_in.0/Constant_output_0": {
+      "offset": 236,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/df_out/df_out.0/Constant_1_output_0": {
+      "offset": 244,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/df_out/df_out.0/Constant_2_output_0": {
+      "offset": 252,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/df_out/df_out.0/Constant_3_output_0": {
+      "offset": 260,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/df_out/df_out.0/Constant_4_output_0": {
+      "offset": 268,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/df_out/df_out.0/Constant_5_output_0": {
+      "offset": 276,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/df_out/df_out.0/Constant_6_output_0": {
+      "offset": 284,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/df_out/df_out.0/Constant_7_output_0": {
+      "offset": 292,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/df_out/df_out.0/Constant_output_0": {
+      "offset": 300,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/df_skip/Constant_1_output_0": {
+      "offset": 308,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/df_skip/Constant_2_output_0": {
+      "offset": 316,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/df_skip/Constant_3_output_0": {
+      "offset": 324,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/df_skip/Constant_4_output_0": {
+      "offset": 332,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/df_skip/Constant_5_output_0": {
+      "offset": 340,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/df_skip/Constant_output_0": {
+      "offset": 348,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "df_convp.1.weight": {
+      "offset": 356,
+      "bytes": 6400,
+      "shape": [
+        10,
+        32,
+        5,
+        1
+      ],
+      "dtype": "<f4"
+    },
+    "df_fc_a.0.bias": {
+      "offset": 6756,
+      "bytes": 4,
+      "shape": [
+        1
+      ],
+      "dtype": "<f4"
+    },
+    "df_gru.linear_in.0.weight": {
+      "offset": 6760,
+      "bytes": 131072,
+      "shape": [
+        8,
+        64,
+        64
+      ],
+      "dtype": "<f4"
+    },
+    "df_out.0.weight": {
+      "offset": 137832,
+      "bytes": 122880,
+      "shape": [
+        16,
+        32,
+        60
+      ],
+      "dtype": "<f4"
+    },
+    "df_skip.weight": {
+      "offset": 260712,
+      "bytes": 65536,
+      "shape": [
+        16,
+        32,
+        32
+      ],
+      "dtype": "<f4"
+    },
+    "onnx::Conv_335": {
+      "offset": 326248,
+      "bytes": 400,
+      "shape": [
+        10,
+        10,
+        1,
+        1
+      ],
+      "dtype": "<f4"
+    },
+    "onnx::Conv_336": {
+      "offset": 326648,
+      "bytes": 40,
+      "shape": [
+        10
+      ],
+      "dtype": "<f4"
+    },
+    "onnx::GRU_358": {
+      "offset": 326688,
+      "bytes": 442368,
+      "shape": [
+        1,
+        1536,
+        512
+      ],
+      "dtype": "<f4",
+      "packed_bits": 4
+    },
+    "onnx::GRU_359": {
+      "offset": 769056,
+      "bytes": 442368,
+      "shape": [
+        1,
+        1536,
+        512
+      ],
+      "dtype": "<f4",
+      "packed_bits": 4
+    },
+    "onnx::GRU_360": {
+      "offset": 1211424,
+      "bytes": 12288,
+      "shape": [
+        1,
+        3072
+      ],
+      "dtype": "<f4"
+    },
+    "onnx::GRU_378": {
+      "offset": 1223712,
+      "bytes": 442368,
+      "shape": [
+        1,
+        1536,
+        512
+      ],
+      "dtype": "<f4",
+      "packed_bits": 4
+    },
+    "onnx::GRU_379": {
+      "offset": 1666080,
+      "bytes": 442368,
+      "shape": [
+        1,
+        1536,
+        512
+      ],
+      "dtype": "<f4",
+      "packed_bits": 4
+    },
+    "onnx::GRU_380": {
+      "offset": 2108448,
+      "bytes": 12288,
+      "shape": [
+        1,
+        3072
+      ],
+      "dtype": "<f4"
+    },
+    "onnx::GRU_398": {
+      "offset": 2120736,
+      "bytes": 638976,
+      "shape": [
+        1,
+        1536,
+        512
+      ],
+      "dtype": "<f4",
+      "packed_bits": 6
+    },
+    "onnx::GRU_399": {
+      "offset": 2759712,
+      "bytes": 1572864,
+      "shape": [
+        1,
+        1536,
+        512
+      ],
+      "dtype": "<f4",
+      "packed_bits": 16
+    },
+    "onnx::GRU_400": {
+      "offset": 4332576,
+      "bytes": 12288,
+      "shape": [
+        1,
+        3072
+      ],
+      "dtype": "<f4"
+    },
+    "onnx::MatMul_408": {
+      "offset": 4344864,
+      "bytes": 2048,
+      "shape": [
+        512,
+        1
+      ],
+      "dtype": "<f4"
+    },
+    "/Shape_output_0": {
+      "offset": 4346912,
+      "bytes": 24,
+      "shape": [
+        3
+      ],
+      "dtype": "<i8"
+    },
+    "/Gather_output_0": {
+      "offset": 4346936,
+      "bytes": 8,
+      "shape": [],
+      "dtype": "<i8"
+    },
+    "/Shape_1_output_0": {
+      "offset": 4346944,
+      "bytes": 24,
+      "shape": [
+        3
+      ],
+      "dtype": "<i8"
+    },
+    "/Gather_1_output_0": {
+      "offset": 4346968,
+      "bytes": 8,
+      "shape": [],
+      "dtype": "<i8"
+    },
+    "/df_gru/linear_in/linear_in.0/Unsqueeze_output_0": {
+      "offset": 4346976,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/df_gru/linear_in/linear_in.0/Unsqueeze_1_output_0": {
+      "offset": 4346984,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/df_gru/linear_in/linear_in.0/Concat_output_0": {
+      "offset": 4346992,
+      "bytes": 32,
+      "shape": [
+        4
+      ],
+      "dtype": "<i8"
+    },
+    "/df_gru/linear_in/linear_in.0/Shape_output_0": {
+      "offset": 4347024,
+      "bytes": 32,
+      "shape": [
+        4
+      ],
+      "dtype": "<i8"
+    },
+    "/df_gru/linear_in/linear_in.0/Slice_output_0": {
+      "offset": 4347056,
+      "bytes": 16,
+      "shape": [
+        2
+      ],
+      "dtype": "<i8"
+    },
+    "/df_gru/linear_in/linear_in.0/Concat_1_output_0": {
+      "offset": 4347072,
+      "bytes": 24,
+      "shape": [
+        3
+      ],
+      "dtype": "<i8"
+    },
+    "/df_gru/gru/Shape_output_0": {
+      "offset": 4347096,
+      "bytes": 24,
+      "shape": [
+        3
+      ],
+      "dtype": "<i8"
+    },
+    "/df_gru/gru/Gather_output_0": {
+      "offset": 4347120,
+      "bytes": 8,
+      "shape": [],
+      "dtype": "<i8"
+    },
+    "/df_gru/gru/Unsqueeze_output_0": {
+      "offset": 4347128,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/df_gru/gru/Concat_output_0": {
+      "offset": 4347136,
+      "bytes": 24,
+      "shape": [
+        3
+      ],
+      "dtype": "<i8"
+    },
+    "/df_gru/gru/ConstantOfShape_output_0": {
+      "offset": 4347160,
+      "bytes": 6144,
+      "shape": [
+        3,
+        1,
+        512
+      ],
+      "dtype": "<f4"
+    },
+    "/df_gru/gru/Slice_output_0": {
+      "offset": 4353304,
+      "bytes": 2048,
+      "shape": [
+        1,
+        1,
+        512
+      ],
+      "dtype": "<f4"
+    },
+    "/df_gru/gru/Slice_1_output_0": {
+      "offset": 4355352,
+      "bytes": 2048,
+      "shape": [
+        1,
+        1,
+        512
+      ],
+      "dtype": "<f4"
+    },
+    "/df_gru/gru/Slice_2_output_0": {
+      "offset": 4357400,
+      "bytes": 2048,
+      "shape": [
+        1,
+        1,
+        512
+      ],
+      "dtype": "<f4"
+    },
+    "/df_skip/Unsqueeze_output_0": {
+      "offset": 4359448,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/df_skip/Unsqueeze_1_output_0": {
+      "offset": 4359456,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/df_skip/Concat_output_0": {
+      "offset": 4359464,
+      "bytes": 32,
+      "shape": [
+        4
+      ],
+      "dtype": "<i8"
+    },
+    "/df_skip/Shape_output_0": {
+      "offset": 4359496,
+      "bytes": 32,
+      "shape": [
+        4
+      ],
+      "dtype": "<i8"
+    },
+    "/df_skip/Slice_output_0": {
+      "offset": 4359528,
+      "bytes": 16,
+      "shape": [
+        2
+      ],
+      "dtype": "<i8"
+    },
+    "/df_skip/Concat_1_output_0": {
+      "offset": 4359544,
+      "bytes": 24,
+      "shape": [
+        3
+      ],
+      "dtype": "<i8"
+    },
+    "/df_out/df_out.0/Shape_output_0": {
+      "offset": 4359568,
+      "bytes": 24,
+      "shape": [
+        3
+      ],
+      "dtype": "<i8"
+    },
+    "/df_out/df_out.0/Gather_output_0": {
+      "offset": 4359592,
+      "bytes": 8,
+      "shape": [],
+      "dtype": "<i8"
+    },
+    "/df_out/df_out.0/Shape_1_output_0": {
+      "offset": 4359600,
+      "bytes": 24,
+      "shape": [
+        3
+      ],
+      "dtype": "<i8"
+    },
+    "/df_out/df_out.0/Gather_1_output_0": {
+      "offset": 4359624,
+      "bytes": 8,
+      "shape": [],
+      "dtype": "<i8"
+    },
+    "/df_out/df_out.0/Unsqueeze_output_0": {
+      "offset": 4359632,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/df_out/df_out.0/Unsqueeze_1_output_0": {
+      "offset": 4359640,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/df_out/df_out.0/Concat_output_0": {
+      "offset": 4359648,
+      "bytes": 32,
+      "shape": [
+        4
+      ],
+      "dtype": "<i8"
+    },
+    "/df_out/df_out.0/Shape_2_output_0": {
+      "offset": 4359680,
+      "bytes": 32,
+      "shape": [
+        4
+      ],
+      "dtype": "<i8"
+    },
+    "/df_out/df_out.0/Slice_output_0": {
+      "offset": 4359712,
+      "bytes": 16,
+      "shape": [
+        2
+      ],
+      "dtype": "<i8"
+    },
+    "/df_out/df_out.0/Concat_1_output_0": {
+      "offset": 4359728,
+      "bytes": 24,
+      "shape": [
+        3
+      ],
+      "dtype": "<i8"
+    },
+    "/Unsqueeze_output_0": {
+      "offset": 4359752,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/Unsqueeze_1_output_0": {
+      "offset": 4359760,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/Concat_output_0": {
+      "offset": 4359768,
+      "bytes": 32,
+      "shape": [
+        4
+      ],
+      "dtype": "<i8"
+    }
+  },
+  "state_bytes": 104448
+}

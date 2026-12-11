@@ -5,11 +5,11 @@ on:
       base_version:
         description: Existing release whose package is reused
         required: true
-        default: "0.1.19-preview"
+        default: "0.1.20-preview"
       version:
         description: New version label
         required: true
-        default: "0.1.20-preview"
+        default: "0.1.22-preview"
 permissions:
   contents: write
 jobs:

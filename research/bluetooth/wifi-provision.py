@@ -199,7 +199,7 @@ def verify_authenticated_encryption(sock):
 
 def main():
     import argparse
-    parser = argparse.ArgumentParser(description="Set up a camera Wi-Fi network over Bluetooth")
+    parser = argparse.ArgumentParser(description="Experimental local Wi-Fi provisioning")
     parser.add_argument("--disposable-test-network", action="store_true", required=True,
                         help="Confirm isolated disposable credentials; transport security is unverified")
     parser.add_argument("--password-stdin", action="store_true")

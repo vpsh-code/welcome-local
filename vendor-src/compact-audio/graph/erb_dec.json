@@ -1,0 +1,2111 @@
+{
+  "graph": "erb_dec",
+  "inputs": {
+    "emb": [
+      1,
+      1,
+      512
+    ],
+    "e3": [
+      1,
+      64,
+      1,
+      8
+    ],
+    "e2": [
+      1,
+      64,
+      1,
+      8
+    ],
+    "e1": [
+      1,
+      64,
+      1,
+      16
+    ],
+    "e0": [
+      1,
+      64,
+      1,
+      32
+    ]
+  },
+  "outputs": [
+    "m"
+  ],
+  "nodes": [
+    {
+      "id": 17,
+      "name": "/emb_gru/linear_in/Reshape",
+      "op": "Reshape",
+      "inputs": [
+        "emb",
+        "/emb_gru/linear_in/Concat_output_0"
+      ],
+      "outputs": [
+        "/emb_gru/linear_in/Reshape_output_0"
+      ],
+      "attributes": {},
+      "output_shapes": [
+        [
+          1,
+          1,
+          16,
+          32
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 18,
+      "name": "/emb_gru/linear_in/Einsum",
+      "op": "Einsum",
+      "inputs": [
+        "/emb_gru/linear_in/Reshape_output_0",
+        "emb_gru.linear_in.0.weight"
+      ],
+      "outputs": [
+        "/emb_gru/linear_in/Einsum_output_0"
+      ],
+      "attributes": {
+        "equation": "btgi,gih->btgh"
+      },
+      "output_shapes": [
+        [
+          1,
+          1,
+          16,
+          32
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 26,
+      "name": "/emb_gru/linear_in/Reshape_1",
+      "op": "Reshape",
+      "inputs": [
+        "/emb_gru/linear_in/Einsum_output_0",
+        "/emb_gru/linear_in/Concat_1_output_0"
+      ],
+      "outputs": [
+        "/emb_gru/linear_in/Reshape_1_output_0"
+      ],
+      "attributes": {},
+      "output_shapes": [
+        [
+          1,
+          1,
+          512
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 27,
+      "name": "/emb_gru/linear_in/Relu",
+      "op": "Relu",
+      "inputs": [
+        "/emb_gru/linear_in/Reshape_1_output_0"
+      ],
+      "outputs": [
+        "/emb_gru/linear_in/Relu_output_0"
+      ],
+      "attributes": {},
+      "output_shapes": [
+        [
+          1,
+          1,
+          512
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 36,
+      "name": "/emb_gru/Transpose",
+      "op": "Transpose",
+      "inputs": [
+        "/emb_gru/linear_in/Relu_output_0"
+      ],
+      "outputs": [
+        "/emb_gru/Transpose_output_0"
+      ],
+      "attributes": {
+        "perm": [
+          1,
+          0,
+          2
+        ]
+      },
+      "output_shapes": [
+        [
+          1,
+          1,
+          512
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 44,
+      "name": "/emb_gru/GRU",
+      "op": "GRU",
+      "inputs": [
+        "/emb_gru/Transpose_output_0",
+        "/emb_gru/Constant_3_output_0",
+        "/emb_gru/Constant_4_output_0",
+        "/emb_gru/Constant_5_output_0",
+        "",
+        "/emb_gru/Slice_output_0"
+      ],
+      "outputs": [
+        "/emb_gru/GRU_output_0",
+        "/emb_gru/GRU_output_1"
+      ],
+      "attributes": {
+        "hidden_size": 512,
+        "linear_before_reset": 1
+      },
+      "output_shapes": [
+        [
+          1,
+          1,
+          1,
+          512
+        ],
+        [
+          1,
+          1,
+          512
+        ]
+      ],
+      "output_types": [
+        "float32",
+        "float32"
+      ],
+      "state_shape": [
+        1,
+        1,
+        512
+      ]
+    },
+    {
+      "id": 45,
+      "name": "/emb_gru/Squeeze",
+      "op": "Squeeze",
+      "inputs": [
+        "/emb_gru/GRU_output_0"
+      ],
+      "outputs": [
+        "/emb_gru/Squeeze_output_0"
+      ],
+      "attributes": {
+        "axes": [
+          1
+        ]
+      },
+      "output_shapes": [
+        [
+          1,
+          1,
+          512
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 53,
+      "name": "/emb_gru/GRU_1",
+      "op": "GRU",
+      "inputs": [
+        "/emb_gru/Squeeze_output_0",
+        "/emb_gru/Constant_9_output_0",
+        "/emb_gru/Constant_10_output_0",
+        "/emb_gru/Constant_11_output_0",
+        "",
+        "/emb_gru/Slice_1_output_0"
+      ],
+      "outputs": [
+        "/emb_gru/GRU_1_output_0",
+        "/emb_gru/GRU_1_output_1"
+      ],
+      "attributes": {
+        "hidden_size": 512,
+        "linear_before_reset": 1
+      },
+      "output_shapes": [
+        [
+          1,
+          1,
+          1,
+          512
+        ],
+        [
+          1,
+          1,
+          512
+        ]
+      ],
+      "output_types": [
+        "float32",
+        "float32"
+      ],
+      "state_shape": [
+        1,
+        1,
+        512
+      ]
+    },
+    {
+      "id": 54,
+      "name": "/emb_gru/Squeeze_1",
+      "op": "Squeeze",
+      "inputs": [
+        "/emb_gru/GRU_1_output_0"
+      ],
+      "outputs": [
+        "/emb_gru/Squeeze_1_output_0"
+      ],
+      "attributes": {
+        "axes": [
+          1
+        ]
+      },
+      "output_shapes": [
+        [
+          1,
+          1,
+          512
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 55,
+      "name": "/emb_gru/Transpose_1",
+      "op": "Transpose",
+      "inputs": [
+        "/emb_gru/Squeeze_1_output_0"
+      ],
+      "outputs": [
+        "/emb_gru/Transpose_1_output_0"
+      ],
+      "attributes": {
+        "perm": [
+          1,
+          0,
+          2
+        ]
+      },
+      "output_shapes": [
+        [
+          1,
+          1,
+          512
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 66,
+      "name": "/emb_gru/linear_out/Reshape",
+      "op": "Reshape",
+      "inputs": [
+        "/emb_gru/Transpose_1_output_0",
+        "/emb_gru/linear_out/Concat_output_0"
+      ],
+      "outputs": [
+        "/emb_gru/linear_out/Reshape_output_0"
+      ],
+      "attributes": {},
+      "output_shapes": [
+        [
+          1,
+          1,
+          16,
+          32
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 67,
+      "name": "/emb_gru/linear_out/Einsum",
+      "op": "Einsum",
+      "inputs": [
+        "/emb_gru/linear_out/Reshape_output_0",
+        "emb_gru.linear_out.0.weight"
+      ],
+      "outputs": [
+        "/emb_gru/linear_out/Einsum_output_0"
+      ],
+      "attributes": {
+        "equation": "btgi,gih->btgh"
+      },
+      "output_shapes": [
+        [
+          1,
+          1,
+          16,
+          32
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 75,
+      "name": "/emb_gru/linear_out/Reshape_1",
+      "op": "Reshape",
+      "inputs": [
+        "/emb_gru/linear_out/Einsum_output_0",
+        "/emb_gru/linear_out/Concat_1_output_0"
+      ],
+      "outputs": [
+        "/emb_gru/linear_out/Reshape_1_output_0"
+      ],
+      "attributes": {},
+      "output_shapes": [
+        [
+          1,
+          1,
+          512
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 76,
+      "name": "/emb_gru/linear_out/Relu",
+      "op": "Relu",
+      "inputs": [
+        "/emb_gru/linear_out/Reshape_1_output_0"
+      ],
+      "outputs": [
+        "/emb_gru/linear_out/Relu_output_0"
+      ],
+      "attributes": {},
+      "output_shapes": [
+        [
+          1,
+          1,
+          512
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 82,
+      "name": "/Reshape",
+      "op": "Reshape",
+      "inputs": [
+        "/emb_gru/linear_out/Relu_output_0",
+        "/Concat_output_0"
+      ],
+      "outputs": [
+        "/Reshape_output_0"
+      ],
+      "attributes": {},
+      "output_shapes": [
+        [
+          1,
+          1,
+          8,
+          64
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 83,
+      "name": "/Transpose",
+      "op": "Transpose",
+      "inputs": [
+        "/Reshape_output_0"
+      ],
+      "outputs": [
+        "/Transpose_output_0"
+      ],
+      "attributes": {
+        "perm": [
+          0,
+          3,
+          1,
+          2
+        ]
+      },
+      "output_shapes": [
+        [
+          1,
+          64,
+          1,
+          8
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 84,
+      "name": "/conv3p/0/Conv",
+      "op": "Conv",
+      "inputs": [
+        "e3",
+        "onnx::Conv_335",
+        "onnx::Conv_336"
+      ],
+      "outputs": [
+        "/conv3p/0/Conv_output_0"
+      ],
+      "attributes": {
+        "dilations": [
+          1,
+          1
+        ],
+        "group": 64,
+        "kernel_shape": [
+          1,
+          1
+        ],
+        "pads": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "strides": [
+          1,
+          1
+        ]
+      },
+      "output_shapes": [
+        [
+          1,
+          64,
+          1,
+          8
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 85,
+      "name": "/conv3p/2/Relu",
+      "op": "Relu",
+      "inputs": [
+        "/conv3p/0/Conv_output_0"
+      ],
+      "outputs": [
+        "/conv3p/2/Relu_output_0"
+      ],
+      "attributes": {},
+      "output_shapes": [
+        [
+          1,
+          64,
+          1,
+          8
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 86,
+      "name": "/Add",
+      "op": "Add",
+      "inputs": [
+        "/conv3p/2/Relu_output_0",
+        "/Transpose_output_0"
+      ],
+      "outputs": [
+        "/Add_output_0"
+      ],
+      "attributes": {},
+      "output_shapes": [
+        [
+          1,
+          64,
+          1,
+          8
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 103,
+      "name": "/convt3/Pad",
+      "op": "Pad",
+      "inputs": [
+        "/Add_output_0",
+        "/convt3/Cast_output_0",
+        "/convt3/Constant_8_output_0"
+      ],
+      "outputs": [
+        "/convt3/Pad_output_0"
+      ],
+      "attributes": {
+        "mode": "constant"
+      },
+      "output_shapes": [
+        [
+          1,
+          64,
+          2,
+          8
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ],
+      "history_shape": [
+        1,
+        64,
+        1,
+        8
+      ]
+    },
+    {
+      "id": 104,
+      "name": "/convt3/Conv",
+      "op": "Conv",
+      "inputs": [
+        "/convt3/Pad_output_0",
+        "convt3.1.weight"
+      ],
+      "outputs": [
+        "/convt3/Conv_output_0"
+      ],
+      "attributes": {
+        "dilations": [
+          1,
+          1
+        ],
+        "group": 64,
+        "kernel_shape": [
+          2,
+          3
+        ],
+        "pads": [
+          0,
+          1,
+          0,
+          1
+        ],
+        "strides": [
+          1,
+          1
+        ]
+      },
+      "output_shapes": [
+        [
+          1,
+          64,
+          1,
+          8
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 105,
+      "name": "/convt3/Conv_1",
+      "op": "Conv",
+      "inputs": [
+        "/convt3/Conv_output_0",
+        "onnx::Conv_338",
+        "onnx::Conv_339"
+      ],
+      "outputs": [
+        "/convt3/Conv_1_output_0"
+      ],
+      "attributes": {
+        "dilations": [
+          1,
+          1
+        ],
+        "group": 1,
+        "kernel_shape": [
+          1,
+          1
+        ],
+        "pads": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "strides": [
+          1,
+          1
+        ]
+      },
+      "output_shapes": [
+        [
+          1,
+          64,
+          1,
+          8
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 106,
+      "name": "/convt3/Relu",
+      "op": "Relu",
+      "inputs": [
+        "/convt3/Conv_1_output_0"
+      ],
+      "outputs": [
+        "/convt3/Relu_output_0"
+      ],
+      "attributes": {},
+      "output_shapes": [
+        [
+          1,
+          64,
+          1,
+          8
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 107,
+      "name": "/conv2p/Conv",
+      "op": "Conv",
+      "inputs": [
+        "e2",
+        "onnx::Conv_341",
+        "onnx::Conv_342"
+      ],
+      "outputs": [
+        "/conv2p/Conv_output_0"
+      ],
+      "attributes": {
+        "dilations": [
+          1,
+          1
+        ],
+        "group": 64,
+        "kernel_shape": [
+          1,
+          1
+        ],
+        "pads": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "strides": [
+          1,
+          1
+        ]
+      },
+      "output_shapes": [
+        [
+          1,
+          64,
+          1,
+          8
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 108,
+      "name": "/conv2p/Relu",
+      "op": "Relu",
+      "inputs": [
+        "/conv2p/Conv_output_0"
+      ],
+      "outputs": [
+        "/conv2p/Relu_output_0"
+      ],
+      "attributes": {},
+      "output_shapes": [
+        [
+          1,
+          64,
+          1,
+          8
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 109,
+      "name": "/Add_1",
+      "op": "Add",
+      "inputs": [
+        "/conv2p/Relu_output_0",
+        "/convt3/Relu_output_0"
+      ],
+      "outputs": [
+        "/Add_1_output_0"
+      ],
+      "attributes": {},
+      "output_shapes": [
+        [
+          1,
+          64,
+          1,
+          8
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 110,
+      "name": "/convt2/0/ConvTranspose",
+      "op": "ConvTranspose",
+      "inputs": [
+        "/Add_1_output_0",
+        "convt2.0.weight"
+      ],
+      "outputs": [
+        "/convt2/0/ConvTranspose_output_0"
+      ],
+      "attributes": {
+        "dilations": [
+          1,
+          1
+        ],
+        "group": 64,
+        "kernel_shape": [
+          1,
+          3
+        ],
+        "output_padding": [
+          0,
+          1
+        ],
+        "pads": [
+          0,
+          1,
+          0,
+          1
+        ],
+        "strides": [
+          1,
+          2
+        ]
+      },
+      "output_shapes": [
+        [
+          1,
+          64,
+          1,
+          16
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 111,
+      "name": "/convt2/1/Conv",
+      "op": "Conv",
+      "inputs": [
+        "/convt2/0/ConvTranspose_output_0",
+        "onnx::Conv_344",
+        "onnx::Conv_345"
+      ],
+      "outputs": [
+        "/convt2/1/Conv_output_0"
+      ],
+      "attributes": {
+        "dilations": [
+          1,
+          1
+        ],
+        "group": 1,
+        "kernel_shape": [
+          1,
+          1
+        ],
+        "pads": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "strides": [
+          1,
+          1
+        ]
+      },
+      "output_shapes": [
+        [
+          1,
+          64,
+          1,
+          16
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 112,
+      "name": "/convt2/3/Relu",
+      "op": "Relu",
+      "inputs": [
+        "/convt2/1/Conv_output_0"
+      ],
+      "outputs": [
+        "/convt2/3/Relu_output_0"
+      ],
+      "attributes": {},
+      "output_shapes": [
+        [
+          1,
+          64,
+          1,
+          16
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 113,
+      "name": "/conv1p/Conv",
+      "op": "Conv",
+      "inputs": [
+        "e1",
+        "onnx::Conv_347",
+        "onnx::Conv_348"
+      ],
+      "outputs": [
+        "/conv1p/Conv_output_0"
+      ],
+      "attributes": {
+        "dilations": [
+          1,
+          1
+        ],
+        "group": 64,
+        "kernel_shape": [
+          1,
+          1
+        ],
+        "pads": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "strides": [
+          1,
+          1
+        ]
+      },
+      "output_shapes": [
+        [
+          1,
+          64,
+          1,
+          16
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 114,
+      "name": "/conv1p/Relu",
+      "op": "Relu",
+      "inputs": [
+        "/conv1p/Conv_output_0"
+      ],
+      "outputs": [
+        "/conv1p/Relu_output_0"
+      ],
+      "attributes": {},
+      "output_shapes": [
+        [
+          1,
+          64,
+          1,
+          16
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 115,
+      "name": "/Add_2",
+      "op": "Add",
+      "inputs": [
+        "/conv1p/Relu_output_0",
+        "/convt2/3/Relu_output_0"
+      ],
+      "outputs": [
+        "/Add_2_output_0"
+      ],
+      "attributes": {},
+      "output_shapes": [
+        [
+          1,
+          64,
+          1,
+          16
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 116,
+      "name": "/convt1/ConvTranspose",
+      "op": "ConvTranspose",
+      "inputs": [
+        "/Add_2_output_0",
+        "convt1.0.weight"
+      ],
+      "outputs": [
+        "/convt1/ConvTranspose_output_0"
+      ],
+      "attributes": {
+        "dilations": [
+          1,
+          1
+        ],
+        "group": 64,
+        "kernel_shape": [
+          1,
+          3
+        ],
+        "output_padding": [
+          0,
+          1
+        ],
+        "pads": [
+          0,
+          1,
+          0,
+          1
+        ],
+        "strides": [
+          1,
+          2
+        ]
+      },
+      "output_shapes": [
+        [
+          1,
+          64,
+          1,
+          32
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 117,
+      "name": "/convt1/Conv",
+      "op": "Conv",
+      "inputs": [
+        "/convt1/ConvTranspose_output_0",
+        "onnx::Conv_350",
+        "onnx::Conv_351"
+      ],
+      "outputs": [
+        "/convt1/Conv_output_0"
+      ],
+      "attributes": {
+        "dilations": [
+          1,
+          1
+        ],
+        "group": 1,
+        "kernel_shape": [
+          1,
+          1
+        ],
+        "pads": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "strides": [
+          1,
+          1
+        ]
+      },
+      "output_shapes": [
+        [
+          1,
+          64,
+          1,
+          32
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 118,
+      "name": "/convt1/Relu",
+      "op": "Relu",
+      "inputs": [
+        "/convt1/Conv_output_0"
+      ],
+      "outputs": [
+        "/convt1/Relu_output_0"
+      ],
+      "attributes": {},
+      "output_shapes": [
+        [
+          1,
+          64,
+          1,
+          32
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 119,
+      "name": "/conv0p/Conv",
+      "op": "Conv",
+      "inputs": [
+        "e0",
+        "onnx::Conv_353",
+        "onnx::Conv_354"
+      ],
+      "outputs": [
+        "/conv0p/Conv_output_0"
+      ],
+      "attributes": {
+        "dilations": [
+          1,
+          1
+        ],
+        "group": 64,
+        "kernel_shape": [
+          1,
+          1
+        ],
+        "pads": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "strides": [
+          1,
+          1
+        ]
+      },
+      "output_shapes": [
+        [
+          1,
+          64,
+          1,
+          32
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 120,
+      "name": "/conv0p/Relu",
+      "op": "Relu",
+      "inputs": [
+        "/conv0p/Conv_output_0"
+      ],
+      "outputs": [
+        "/conv0p/Relu_output_0"
+      ],
+      "attributes": {},
+      "output_shapes": [
+        [
+          1,
+          64,
+          1,
+          32
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 121,
+      "name": "/Add_3",
+      "op": "Add",
+      "inputs": [
+        "/conv0p/Relu_output_0",
+        "/convt1/Relu_output_0"
+      ],
+      "outputs": [
+        "/Add_3_output_0"
+      ],
+      "attributes": {},
+      "output_shapes": [
+        [
+          1,
+          64,
+          1,
+          32
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 138,
+      "name": "/conv0_out/0/Pad",
+      "op": "Pad",
+      "inputs": [
+        "/Add_3_output_0",
+        "/conv0_out/0/Cast_output_0",
+        "/conv0_out/0/Constant_8_output_0"
+      ],
+      "outputs": [
+        "/conv0_out/0/Pad_output_0"
+      ],
+      "attributes": {
+        "mode": "constant"
+      },
+      "output_shapes": [
+        [
+          1,
+          64,
+          2,
+          32
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ],
+      "history_shape": [
+        1,
+        64,
+        1,
+        32
+      ]
+    },
+    {
+      "id": 139,
+      "name": "/conv0_out/1/Conv",
+      "op": "Conv",
+      "inputs": [
+        "/conv0_out/0/Pad_output_0",
+        "onnx::Conv_356",
+        "onnx::Conv_357"
+      ],
+      "outputs": [
+        "/conv0_out/1/Conv_output_0"
+      ],
+      "attributes": {
+        "dilations": [
+          1,
+          1
+        ],
+        "group": 1,
+        "kernel_shape": [
+          2,
+          3
+        ],
+        "pads": [
+          0,
+          1,
+          0,
+          1
+        ],
+        "strides": [
+          1,
+          1
+        ]
+      },
+      "output_shapes": [
+        [
+          1,
+          1,
+          1,
+          32
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    },
+    {
+      "id": 140,
+      "name": "/conv0_out/3/Sigmoid",
+      "op": "Sigmoid",
+      "inputs": [
+        "/conv0_out/1/Conv_output_0"
+      ],
+      "outputs": [
+        "m"
+      ],
+      "attributes": {},
+      "output_shapes": [
+        [
+          1,
+          1,
+          1,
+          32
+        ]
+      ],
+      "output_types": [
+        "float32"
+      ]
+    }
+  ],
+  "constants": {
+    "/Constant_output_0": {
+      "offset": 0,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/conv0_out/0/Cast_output_0": {
+      "offset": 8,
+      "bytes": 64,
+      "shape": [
+        8
+      ],
+      "dtype": "<i8"
+    },
+    "/conv0_out/0/Constant_8_output_0": {
+      "offset": 72,
+      "bytes": 4,
+      "shape": [
+        1
+      ],
+      "dtype": "<f4"
+    },
+    "/convt3/Cast_output_0": {
+      "offset": 76,
+      "bytes": 64,
+      "shape": [
+        8
+      ],
+      "dtype": "<i8"
+    },
+    "/convt3/Constant_8_output_0": {
+      "offset": 140,
+      "bytes": 4,
+      "shape": [
+        1
+      ],
+      "dtype": "<f4"
+    },
+    "/emb_gru/Constant_10_output_0": {
+      "offset": 144,
+      "bytes": 442368,
+      "shape": [
+        1,
+        1536,
+        512
+      ],
+      "dtype": "<f4",
+      "packed_bits": 4
+    },
+    "/emb_gru/Constant_11_output_0": {
+      "offset": 442512,
+      "bytes": 12288,
+      "shape": [
+        1,
+        3072
+      ],
+      "dtype": "<f4"
+    },
+    "/emb_gru/Constant_12_output_0": {
+      "offset": 454800,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/emb_gru/Constant_13_output_0": {
+      "offset": 454808,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/emb_gru/Constant_14_output_0": {
+      "offset": 454816,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/emb_gru/Constant_1_output_0": {
+      "offset": 454824,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/emb_gru/Constant_2_output_0": {
+      "offset": 454832,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/emb_gru/Constant_3_output_0": {
+      "offset": 454840,
+      "bytes": 442368,
+      "shape": [
+        1,
+        1536,
+        512
+      ],
+      "dtype": "<f4",
+      "packed_bits": 4
+    },
+    "/emb_gru/Constant_4_output_0": {
+      "offset": 897208,
+      "bytes": 442368,
+      "shape": [
+        1,
+        1536,
+        512
+      ],
+      "dtype": "<f4",
+      "packed_bits": 4
+    },
+    "/emb_gru/Constant_5_output_0": {
+      "offset": 1339576,
+      "bytes": 12288,
+      "shape": [
+        1,
+        3072
+      ],
+      "dtype": "<f4"
+    },
+    "/emb_gru/Constant_6_output_0": {
+      "offset": 1351864,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/emb_gru/Constant_7_output_0": {
+      "offset": 1351872,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/emb_gru/Constant_8_output_0": {
+      "offset": 1351880,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/emb_gru/Constant_9_output_0": {
+      "offset": 1351888,
+      "bytes": 442368,
+      "shape": [
+        1,
+        1536,
+        512
+      ],
+      "dtype": "<f4",
+      "packed_bits": 4
+    },
+    "/emb_gru/Constant_output_0": {
+      "offset": 1794256,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/emb_gru/linear_in/Constant_1_output_0": {
+      "offset": 1794264,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/emb_gru/linear_in/Constant_2_output_0": {
+      "offset": 1794272,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/emb_gru/linear_in/Constant_3_output_0": {
+      "offset": 1794280,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/emb_gru/linear_in/Constant_4_output_0": {
+      "offset": 1794288,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/emb_gru/linear_in/Constant_5_output_0": {
+      "offset": 1794296,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/emb_gru/linear_in/Constant_output_0": {
+      "offset": 1794304,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/emb_gru/linear_out/Constant_1_output_0": {
+      "offset": 1794312,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/emb_gru/linear_out/Constant_2_output_0": {
+      "offset": 1794320,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/emb_gru/linear_out/Constant_3_output_0": {
+      "offset": 1794328,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/emb_gru/linear_out/Constant_4_output_0": {
+      "offset": 1794336,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/emb_gru/linear_out/Constant_5_output_0": {
+      "offset": 1794344,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/emb_gru/linear_out/Constant_output_0": {
+      "offset": 1794352,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "convt1.0.weight": {
+      "offset": 1794360,
+      "bytes": 768,
+      "shape": [
+        64,
+        1,
+        1,
+        3
+      ],
+      "dtype": "<f4"
+    },
+    "convt2.0.weight": {
+      "offset": 1795128,
+      "bytes": 768,
+      "shape": [
+        64,
+        1,
+        1,
+        3
+      ],
+      "dtype": "<f4"
+    },
+    "convt3.1.weight": {
+      "offset": 1795896,
+      "bytes": 1536,
+      "shape": [
+        64,
+        1,
+        2,
+        3
+      ],
+      "dtype": "<f4"
+    },
+    "emb_gru.linear_in.0.weight": {
+      "offset": 1797432,
+      "bytes": 65536,
+      "shape": [
+        16,
+        32,
+        32
+      ],
+      "dtype": "<f4"
+    },
+    "emb_gru.linear_out.0.weight": {
+      "offset": 1862968,
+      "bytes": 65536,
+      "shape": [
+        16,
+        32,
+        32
+      ],
+      "dtype": "<f4"
+    },
+    "onnx::Conv_335": {
+      "offset": 1928504,
+      "bytes": 256,
+      "shape": [
+        64,
+        1,
+        1,
+        1
+      ],
+      "dtype": "<f4"
+    },
+    "onnx::Conv_336": {
+      "offset": 1928760,
+      "bytes": 256,
+      "shape": [
+        64
+      ],
+      "dtype": "<f4"
+    },
+    "onnx::Conv_338": {
+      "offset": 1929016,
+      "bytes": 16384,
+      "shape": [
+        64,
+        64,
+        1,
+        1
+      ],
+      "dtype": "<f4"
+    },
+    "onnx::Conv_339": {
+      "offset": 1945400,
+      "bytes": 256,
+      "shape": [
+        64
+      ],
+      "dtype": "<f4"
+    },
+    "onnx::Conv_341": {
+      "offset": 1945656,
+      "bytes": 256,
+      "shape": [
+        64,
+        1,
+        1,
+        1
+      ],
+      "dtype": "<f4"
+    },
+    "onnx::Conv_342": {
+      "offset": 1945912,
+      "bytes": 256,
+      "shape": [
+        64
+      ],
+      "dtype": "<f4"
+    },
+    "onnx::Conv_344": {
+      "offset": 1946168,
+      "bytes": 16384,
+      "shape": [
+        64,
+        64,
+        1,
+        1
+      ],
+      "dtype": "<f4"
+    },
+    "onnx::Conv_345": {
+      "offset": 1962552,
+      "bytes": 256,
+      "shape": [
+        64
+      ],
+      "dtype": "<f4"
+    },
+    "onnx::Conv_347": {
+      "offset": 1962808,
+      "bytes": 256,
+      "shape": [
+        64,
+        1,
+        1,
+        1
+      ],
+      "dtype": "<f4"
+    },
+    "onnx::Conv_348": {
+      "offset": 1963064,
+      "bytes": 256,
+      "shape": [
+        64
+      ],
+      "dtype": "<f4"
+    },
+    "onnx::Conv_350": {
+      "offset": 1963320,
+      "bytes": 16384,
+      "shape": [
+        64,
+        64,
+        1,
+        1
+      ],
+      "dtype": "<f4"
+    },
+    "onnx::Conv_351": {
+      "offset": 1979704,
+      "bytes": 256,
+      "shape": [
+        64
+      ],
+      "dtype": "<f4"
+    },
+    "onnx::Conv_353": {
+      "offset": 1979960,
+      "bytes": 256,
+      "shape": [
+        64,
+        1,
+        1,
+        1
+      ],
+      "dtype": "<f4"
+    },
+    "onnx::Conv_354": {
+      "offset": 1980216,
+      "bytes": 256,
+      "shape": [
+        64
+      ],
+      "dtype": "<f4"
+    },
+    "onnx::Conv_356": {
+      "offset": 1980472,
+      "bytes": 1536,
+      "shape": [
+        1,
+        64,
+        2,
+        3
+      ],
+      "dtype": "<f4"
+    },
+    "onnx::Conv_357": {
+      "offset": 1982008,
+      "bytes": 4,
+      "shape": [
+        1
+      ],
+      "dtype": "<f4"
+    },
+    "onnx::Gather_230": {
+      "offset": 1982012,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "onnx::Gather_232": {
+      "offset": 1982020,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "onnx::Gather_65": {
+      "offset": 1982028,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "onnx::Gather_67": {
+      "offset": 1982036,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "onnx::Gather_69": {
+      "offset": 1982044,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "onnx::Gather_72": {
+      "offset": 1982052,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "onnx::Gather_74": {
+      "offset": 1982060,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/Shape_output_0": {
+      "offset": 1982068,
+      "bytes": 32,
+      "shape": [
+        4
+      ],
+      "dtype": "<i8"
+    },
+    "/Gather_output_0": {
+      "offset": 1982100,
+      "bytes": 8,
+      "shape": [],
+      "dtype": "<i8"
+    },
+    "/Gather_1_output_0": {
+      "offset": 1982108,
+      "bytes": 8,
+      "shape": [],
+      "dtype": "<i8"
+    },
+    "/Gather_2_output_0": {
+      "offset": 1982116,
+      "bytes": 8,
+      "shape": [],
+      "dtype": "<i8"
+    },
+    "/emb_gru/linear_in/Shape_output_0": {
+      "offset": 1982124,
+      "bytes": 24,
+      "shape": [
+        3
+      ],
+      "dtype": "<i8"
+    },
+    "/emb_gru/linear_in/Gather_output_0": {
+      "offset": 1982148,
+      "bytes": 8,
+      "shape": [],
+      "dtype": "<i8"
+    },
+    "/emb_gru/linear_in/Gather_1_output_0": {
+      "offset": 1982156,
+      "bytes": 8,
+      "shape": [],
+      "dtype": "<i8"
+    },
+    "/emb_gru/linear_in/Unsqueeze_output_0": {
+      "offset": 1982164,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/emb_gru/linear_in/Unsqueeze_1_output_0": {
+      "offset": 1982172,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/emb_gru/linear_in/Concat_output_0": {
+      "offset": 1982180,
+      "bytes": 32,
+      "shape": [
+        4
+      ],
+      "dtype": "<i8"
+    },
+    "/emb_gru/linear_in/Shape_1_output_0": {
+      "offset": 1982212,
+      "bytes": 32,
+      "shape": [
+        4
+      ],
+      "dtype": "<i8"
+    },
+    "/emb_gru/linear_in/Slice_output_0": {
+      "offset": 1982244,
+      "bytes": 16,
+      "shape": [
+        2
+      ],
+      "dtype": "<i8"
+    },
+    "/emb_gru/linear_in/Concat_1_output_0": {
+      "offset": 1982260,
+      "bytes": 24,
+      "shape": [
+        3
+      ],
+      "dtype": "<i8"
+    },
+    "/emb_gru/Shape_output_0": {
+      "offset": 1982284,
+      "bytes": 24,
+      "shape": [
+        3
+      ],
+      "dtype": "<i8"
+    },
+    "/emb_gru/Gather_output_0": {
+      "offset": 1982308,
+      "bytes": 8,
+      "shape": [],
+      "dtype": "<i8"
+    },
+    "/emb_gru/Unsqueeze_output_0": {
+      "offset": 1982316,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/emb_gru/Concat_output_0": {
+      "offset": 1982324,
+      "bytes": 24,
+      "shape": [
+        3
+      ],
+      "dtype": "<i8"
+    },
+    "/emb_gru/ConstantOfShape_output_0": {
+      "offset": 1982348,
+      "bytes": 4096,
+      "shape": [
+        2,
+        1,
+        512
+      ],
+      "dtype": "<f4"
+    },
+    "/emb_gru/Slice_output_0": {
+      "offset": 1986444,
+      "bytes": 2048,
+      "shape": [
+        1,
+        1,
+        512
+      ],
+      "dtype": "<f4"
+    },
+    "/emb_gru/Slice_1_output_0": {
+      "offset": 1988492,
+      "bytes": 2048,
+      "shape": [
+        1,
+        1,
+        512
+      ],
+      "dtype": "<f4"
+    },
+    "/emb_gru/linear_out/Shape_output_0": {
+      "offset": 1990540,
+      "bytes": 24,
+      "shape": [
+        3
+      ],
+      "dtype": "<i8"
+    },
+    "/emb_gru/linear_out/Gather_output_0": {
+      "offset": 1990564,
+      "bytes": 8,
+      "shape": [],
+      "dtype": "<i8"
+    },
+    "/emb_gru/linear_out/Gather_1_output_0": {
+      "offset": 1990572,
+      "bytes": 8,
+      "shape": [],
+      "dtype": "<i8"
+    },
+    "/emb_gru/linear_out/Unsqueeze_output_0": {
+      "offset": 1990580,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/emb_gru/linear_out/Unsqueeze_1_output_0": {
+      "offset": 1990588,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/emb_gru/linear_out/Concat_output_0": {
+      "offset": 1990596,
+      "bytes": 32,
+      "shape": [
+        4
+      ],
+      "dtype": "<i8"
+    },
+    "/emb_gru/linear_out/Shape_1_output_0": {
+      "offset": 1990628,
+      "bytes": 32,
+      "shape": [
+        4
+      ],
+      "dtype": "<i8"
+    },
+    "/emb_gru/linear_out/Slice_output_0": {
+      "offset": 1990660,
+      "bytes": 16,
+      "shape": [
+        2
+      ],
+      "dtype": "<i8"
+    },
+    "/emb_gru/linear_out/Concat_1_output_0": {
+      "offset": 1990676,
+      "bytes": 24,
+      "shape": [
+        3
+      ],
+      "dtype": "<i8"
+    },
+    "/Unsqueeze_output_0": {
+      "offset": 1990700,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/Unsqueeze_1_output_0": {
+      "offset": 1990708,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/Unsqueeze_2_output_0": {
+      "offset": 1990716,
+      "bytes": 8,
+      "shape": [
+        1
+      ],
+      "dtype": "<i8"
+    },
+    "/Concat_output_0": {
+      "offset": 1990724,
+      "bytes": 32,
+      "shape": [
+        4
+      ],
+      "dtype": "<i8"
+    }
+  },
+  "state_bytes": 14336
+}

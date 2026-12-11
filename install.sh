@@ -145,18 +145,22 @@ link=\$("$bin/netatmo-local" gui-link 2>/dev/null)
 open "\${link:-http://127.0.0.1:1987/}"
 LAUNCHER
   chmod 0755 "$app/Contents/MacOS/Welcome"
-  # Same logo as the page header. Built with the tools macOS ships; skipped quietly if missing.
-  icon_src=$(cd "$(dirname "$0")" && pwd)/assets/welcome-icon.png
-  if [ -f "$icon_src" ] && command -v iconutil >/dev/null 2>&1 && command -v sips >/dev/null 2>&1; then
-    iconset=$(mktemp -d)/Welcome.iconset; mkdir -p "$iconset" "$app/Contents/Resources"
+  # Same logo as the page header. The icon file ships ready-made in assets/ (no tools needed).
+  here=$(cd "$(dirname "$0")" && pwd)
+  mkdir -p "$app/Contents/Resources"
+  if [ -f "$here/assets/Welcome.icns" ]; then
+    cp "$here/assets/Welcome.icns" "$app/Contents/Resources/Welcome.icns"
+  elif [ -f "$here/assets/welcome-icon.png" ] && command -v iconutil >/dev/null 2>&1 && command -v sips >/dev/null 2>&1; then
+    iconset=$(mktemp -d)/Welcome.iconset; mkdir -p "$iconset"
     for sz in 16 32 128 256 512; do
-      sips -z $sz $sz "$icon_src" --out "$iconset/icon_${sz}x${sz}.png" >/dev/null 2>&1
-      sips -z $((sz*2)) $((sz*2)) "$icon_src" --out "$iconset/icon_${sz}x${sz}@2x.png" >/dev/null 2>&1
+      sips -z $sz $sz "$here/assets/welcome-icon.png" --out "$iconset/icon_${sz}x${sz}.png" >/dev/null 2>&1
+      sips -z $((sz*2)) $((sz*2)) "$here/assets/welcome-icon.png" --out "$iconset/icon_${sz}x${sz}@2x.png" >/dev/null 2>&1
     done
     iconutil -c icns "$iconset" -o "$app/Contents/Resources/Welcome.icns" >/dev/null 2>&1 || true
-    rm -rf "$(dirname "$iconset")"
   fi
   codesign --force -s - "$app" >/dev/null 2>&1 || true
+  touch "$app"
+  /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$app" >/dev/null 2>&1 || true
   [ -f "$btagent" ] && launchctl bootstrap "gui/$uid" "$btagent" >/dev/null 2>&1 || true
   launchctl bootstrap "gui/$uid" "$agent" 2>/dev/null || launchctl kickstart -k "gui/$uid/local.welcome.app" >/dev/null 2>&1 || true
   up=no
@@ -248,7 +252,7 @@ import socket, sys
 s = socket.socket(socket.AF_UNIX); s.settimeout(1); s.connect(sys.argv[1])
 PY
   then
-    nohup python3 helper/bluetooth-helper.py "$runtime" >"$state/helper.log" 2>&1 &
+    nohup python3 scripts/platform/bluetooth-helper.py "$runtime" >"$state/helper.log" 2>&1 &
     echo $! >"$state/helper.pid"
     sleep 1
   fi

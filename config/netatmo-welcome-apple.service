@@ -1,0 +1,29 @@
+[Unit]
+Description=Netatmo Welcome Local experimental Apple Home export
+After=network-online.target netatmo-welcome-local.service
+Wants=network-online.target netatmo-welcome-local.service
+ConditionPathExists=/var/lib/netatmo-welcome-local/apple.yaml
+
+[Service]
+Type=simple
+User=netatmolocal
+Group=netatmolocal
+StateDirectory=netatmo-welcome-local
+StateDirectoryMode=0700
+WorkingDirectory=/var/lib/netatmo-welcome-local
+UMask=0077
+ExecStart=/opt/netatmo-welcome-local/go2rtc -config /var/lib/netatmo-welcome-local/apple.yaml
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

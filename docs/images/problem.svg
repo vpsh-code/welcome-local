@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 330" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
+  <rect width="900" height="330" rx="18" fill="#f5f5f7"/>
+  <text x="450" y="38" text-anchor="middle" font-size="20" font-weight="600" fill="#1d1d1f">Today: the camera talks to a company server first</text>
+  <rect x="40" y="140" width="130" height="90" rx="14" fill="#fff" stroke="#d2d2d7"/><text x="105" y="180" text-anchor="middle" font-size="16" fill="#1d1d1f">Camera</text><text x="105" y="202" text-anchor="middle" font-size="13" fill="#6e6e73">in your home</text>
+  <rect x="385" y="70" width="130" height="90" rx="14" fill="#fff" stroke="#d2d2d7"/><text x="450" y="108" text-anchor="middle" font-size="16" fill="#1d1d1f">Vendor cloud</text><text x="450" y="130" text-anchor="middle" font-size="13" fill="#6e6e73">servers + VPN</text>
+  <rect x="730" y="140" width="130" height="90" rx="14" fill="#fff" stroke="#d2d2d7"/><text x="795" y="180" text-anchor="middle" font-size="16" fill="#1d1d1f">Phone app</text><text x="795" y="202" text-anchor="middle" font-size="13" fill="#6e6e73">on the same Wi-Fi</text>
+  <path d="M170 170 C 260 170, 300 125, 385 120" fill="none" stroke="#1d1d1f" stroke-width="2.5"/>
+  <path d="M515 120 C 600 125, 640 170, 730 170" fill="none" stroke="#1d1d1f" stroke-width="2.5"/>
+  <path d="M170 205 H730" fill="none" stroke="#b0b0b5" stroke-width="2.5" stroke-dasharray="7 7"/>
+  <text x="450" y="232" text-anchor="middle" font-size="13" fill="#6e6e73">the camera also has a local address; the app can choose the vendor route instead</text>
+  <text x="450" y="285" text-anchor="middle" font-size="15" fill="#1d1d1f">Community forum threads describe streams dropping or showing "unavailable"</text>
+  <text x="450" y="308" text-anchor="middle" font-size="15" fill="#1d1d1f">while the camera is a few metres away. Welcome Local skips the middle step.</text>
+</svg>

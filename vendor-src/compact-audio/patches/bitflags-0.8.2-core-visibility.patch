@@ -1,0 +1,13 @@
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -25,9 +25,8 @@
+ 
+ // Re-export libstd/libcore using an alias so that the macros can work in no_std
+ // crates while remaining compatible with normal crates.
+-#[allow(private_in_public)]
+ #[doc(hidden)]
+-pub use core as __core;
++pub extern crate core as __core;
+ 
+ #[cfg(feature = "i128")]
+ pub type __BitFlagsWidth = u128;

@@ -1,0 +1,59 @@
+FROM localhost/welcome-ffmpeg-builder:experimental AS builder
+
+USER root
+
+COPY bin/ /candidate/
+
+RUN set -eu; \
+    mkdir -p /lean; \
+    cp -a --parents /opt /usr/local/bin /lean; \
+    for name in go2rtc netatmo-local libdeep_filter_ladspa.so; do \
+        find /lean/opt /lean/usr/local/bin -type f -name "$name" \
+            -exec cp /candidate/"$name" '{}' \; ; \
+    done; \
+    install -D -m 0755 /candidate/ffmpeg /lean/usr/bin/ffmpeg; \
+    install -D -m 0755 /candidate/ffprobe /lean/usr/bin/ffprobe; \
+    for name in go2rtc netatmo-local; do \
+        p=$(command -v "$name" || true); \
+        if [ -n "$p" ] && [ ! -e "/lean$p" ]; then \
+            install -D -m 0755 /candidate/"$name" "/lean$p"; \
+        fi; \
+    done; \
+    for name in sh bash env mkdir chmod chown cat cp mv rm \
+                sed grep awk id dirname basename sleep \
+                touch ln date mount readlink; do \
+        p=$(command -v "$name" || true); \
+        if [ -n "$p" ]; then \
+            cp -L --parents "$p" /lean; \
+        fi; \
+    done; \
+    cp -L --parents /bin/sh /bin/bash /lean; \
+    find /lean -type f | while read -r p; do \
+        if readelf -h "$p" >/dev/null 2>&1; then \
+            ldd "$p" 2>/dev/null || true; \
+        fi; \
+    done > /tmp/lean-dependencies; \
+    if grep 'not found' /tmp/lean-dependencies; then exit 1; fi; \
+    awk '/=> \// {print $3} /^[[:space:]]*\// {print $1}' \
+        /tmp/lean-dependencies | sort -u | \
+        while read -r p; do cp -L --parents "$p" /lean; done; \
+    for p in /etc/passwd /etc/group /etc/nsswitch.conf \
+             /etc/ssl/certs/ca-certificates.crt /etc/os-release; do \
+        if [ -f "$p" ]; then cp -L --parents "$p" /lean; fi; \
+    done; \
+    mkdir -p /lean/tmp /lean/dev /lean/proc /lean/sys /lean/run; \
+    chmod 1777 /lean/tmp; \
+    install -d -o 65532 -g 65532 \
+        /lean/var/lib/netatmo-welcome-local; \
+    mkdir -p /lean/usr/share/licenses/ffmpeg; \
+    cp /out/COPYING.LGPLv2.1 /lean/usr/share/licenses/ffmpeg/
+
+FROM scratch
+
+COPY --from=builder /lean/ /
+ENV PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+WORKDIR /opt/netatmo-welcome-local
+USER 65532:65532
+ENTRYPOINT ["/opt/netatmo-welcome-local/entrypoint.sh"]
+CMD ["main"]
+LABEL org.opencontainers.image.title="Welcome Local Lean Candidate"

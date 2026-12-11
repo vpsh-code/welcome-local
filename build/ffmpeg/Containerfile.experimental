@@ -1,0 +1,55 @@
+FROM localhost/netatmo-welcome-local:0.1.1-private AS builder
+
+USER root
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+    build-essential pkg-config nasm \
+    curl ca-certificates xz-utils \
+    libopus-dev ladspa-sdk libssl-dev
+
+WORKDIR /build
+
+RUN curl --fail --location --retry 2 \
+    https://ffmpeg.org/releases/ffmpeg-7.1.6.tar.xz \
+    -o ffmpeg.tar.xz && \
+    sha256sum ffmpeg.tar.xz > source.sha256 && \
+    tar -xf ffmpeg.tar.xz
+
+WORKDIR /build/ffmpeg-7.1.6
+
+RUN ./configure \
+    --prefix=/out \
+    --disable-debug \
+    --disable-doc \
+    --disable-autodetect \
+    --disable-everything \
+    --disable-ffplay \
+    --disable-shared \
+    --enable-static \
+    --enable-small \
+    --enable-network \
+    --enable-indev=lavfi \
+    --enable-openssl \
+    --enable-ladspa \
+    --enable-libopus \
+    --enable-swscale \
+    --enable-swresample \
+    --enable-protocol=file,pipe,fd,http,https,tcp,tls,udp,rtp,crypto \
+    --enable-demuxer=hls,mpegts,mov,rtsp,rtp,sdp,aac,ogg,wav,matroska,lavfi,pcm_s16le \
+    --enable-muxer=rtsp,rtp,mpegts,mp4,adts,ogg,wav,null,matroska,image2,image2pipe,pcm_s16le \
+    --enable-parser=h264,hevc,aac,opus,mjpeg \
+    --enable-decoder=h264,hevc,aac,aac_latm,opus,libopus,pcm_s16le,pcm_mulaw,pcm_alaw,mjpeg,rawvideo \
+    --enable-encoder=aac,libopus,opus,pcm_s16le,pcm_mulaw,pcm_alaw,mjpeg,rawvideo \
+    --enable-filter=ladspa,aresample,aformat,anull,null,format,scale,sine,volume,asetpts,setpts,abuffer,abuffersink,buffer,buffersink \
+    --enable-bsf=h264_mp4toannexb,hevc_mp4toannexb,aac_adtstoasc,extract_extradata
+
+RUN make -j6 && \
+    make install && \
+    strip --strip-unneeded /out/bin/ffmpeg /out/bin/ffprobe && \
+    /out/bin/ffmpeg -version && \
+    /out/bin/ffmpeg -filters | grep ladspa
+
+RUN cp /build/source.sha256 /out/ && \
+    cp COPYING.LGPLv2.1 /out/ && \
+    cp ffbuild/config.log /out/

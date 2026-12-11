@@ -1,0 +1,14 @@
+# Generated at installation; this template never contains pairing data.
+api:
+  listen: "127.0.0.1:1984"
+rtsp:
+  listen: "127.0.0.1:8554"
+webrtc:
+  listen: ":8555"
+  ice_servers: []
+srtp:
+  listen: ":8443"
+log:
+  level: warn
+streams: {}
+homekit: {}

@@ -1,0 +1,53 @@
+--- a/pkg/core/codec.go
++++ b/pkg/core/codec.go
+@@ -131,8 +131,11 @@
+ 
+ 	// RFC 7587: Opus RTP signaling uses two channels
+ 	// even when the encoded audio is mono.
++	// HomeKit negotiates Opus at its audio sample rate (8, 16 or 24 kHz),
++	// while WebRTC always signals the 48 kHz RTP clock.
+ 	if c.Name == CodecOpus && remote.Name == CodecOpus &&
+-		c.ClockRate == 48000 && remote.ClockRate == 48000 &&
++		opusRTPRate(c.ClockRate) && opusRTPRate(remote.ClockRate) &&
++		(c.ClockRate == 48000 || remote.ClockRate == 48000) &&
+ 		c.Channels <= 2 && remote.Channels <= 2 {
+ 		return true
+ 	}
+@@ -142,6 +145,14 @@
+ 		(c.Channels == remote.Channels || remote.Channels == 0)
+ }
+ 
++func opusRTPRate(rate uint32) bool {
++	switch rate {
++	case 8000, 12000, 16000, 24000, 48000:
++		return true
++	}
++	return false
++}
++
+ func UnmarshalCodec(md *sdp.MediaDescription, payloadType string) *Codec {
+ 	c := &Codec{PayloadType: byte(Atoi(payloadType))}
+ 
+--- a/pkg/core/opus_channels_test.go
++++ b/pkg/core/opus_channels_test.go
+@@ -14,9 +14,18 @@
+ 		t.Fatal("stereo Opus compatibility rejected")
+ 	}
+ 
+-	wrongRate := &Codec{Name: CodecOpus, ClockRate: 16000, Channels: 2}
++	homekit := &Codec{Name: CodecOpus, ClockRate: 16000, Channels: 1}
++	if !homekit.Match(stereo) || !stereo.Match(homekit) {
++		t.Fatal("HomeKit 16 kHz Opus rejected by WebRTC 48 kHz signaling")
++	}
+ 
+-	if mono.Match(wrongRate) {
++	wrongRate := &Codec{Name: CodecOpus, ClockRate: 44100, Channels: 2}
++	if mono.Match(wrongRate) || homekit.Match(wrongRate) {
+ 		t.Fatal("incompatible clock rate accepted")
+ 	}
++
++	pcmu := &Codec{Name: CodecPCMU, ClockRate: 8000, Channels: 1}
++	if homekit.Match(pcmu) {
++		t.Fatal("different codec accepted")
++	}
+ }

@@ -1,0 +1,73 @@
+<script>
+  import { api } from './api.js';
+  let { cam } = $props();
+
+  let enabled = $state(null);
+  let qr = $state(null);
+  let busy = $state(false);
+  let error = $state('');
+
+  async function load() {
+    try {
+      const r = await api('/api/apple/state', {});
+      enabled = !!(r.cameras || []).find((c) => c.name === cam.name)?.enabled;
+    } catch (e) { error = e.message; }
+  }
+  load();
+
+  async function enable() {
+    busy = true; error = '';
+    try { await api('/api/apple/prepare', { name: cam.name }); enabled = true; await show(); }
+    catch (e) { error = e.message; }
+    finally { busy = false; }
+  }
+  async function show() {
+    busy = true; error = '';
+    try { qr = await api('/api/apple/qr', { name: cam.name }); }
+    catch (e) { error = e.message; }
+    finally { busy = false; }
+  }
+
+  // One path element draws every dark module; no raster image.
+  const path = $derived.by(() => {
+    if (!qr) return '';
+    let d = '';
+    for (let i = 0; i < qr.pixels.length; i++) {
+      if (qr.pixels[i]) d += `M${(i % qr.width) + 4} ${Math.floor(i / qr.width) + 4}h1v1h-1z`;
+    }
+    return d;
+  });
+</script>
+
+<div class="wrap">
+  {#if !cam.enhanced}
+    <p class="quiet">Apple Home uses the enhanced stream, which this camera does not have.</p>
+  {:else if enabled === null}
+    <p class="quiet">Checking…</p>
+  {:else if !qr}
+    {#if enabled}
+      <p class="quiet">Add this camera to Apple Home on your iPhone.</p>
+      <button class="primary" onclick={show} disabled={busy}>Show code</button>
+    {:else}
+      <p class="quiet">Apple Home setup is coming in the next update.</p>
+    {/if}
+  {:else}
+    <svg class="qr" viewBox={`0 0 ${qr.width + 8} ${qr.width + 8}`} role="img" aria-label="Apple Home setup code" shape-rendering="crispEdges">
+      <rect width={qr.width + 8} height={qr.width + 8} fill="#fff" />
+      <path d={path} fill="#000" />
+    </svg>
+    <p class="quiet">Home app → Add Accessory → scan. Or enter <strong>{qr.pin.replace(/(\d{3})(\d{2})(\d{3})/, '$1-$2-$3')}</strong>.</p>
+    <button class="plain" onclick={() => (qr = null)}>Hide code</button>
+  {/if}
+  {#if error}<p class="err" role="alert">{error}</p>{/if}
+</div>
+
+<style>
+  .wrap { display: grid; gap: 12px; justify-items: start; margin-top: 12px; }
+  .quiet { color: var(--muted); margin: 0; }
+  .err { color: var(--bad); margin: 0; }
+  .qr { width: 220px; height: 220px; border-radius: 12px; }
+  .primary { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 999px; padding: 10px 20px; font-weight: 600; }
+  .primary:disabled { opacity: .55; }
+  .plain { background: none; border: 0; color: var(--accent); padding: 4px 0; }
+</style>

@@ -1,0 +1,9 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Netatmo Welcome Local",
+  "version": "0.1.0",
+  "identifier": "org.netatmo-welcome-local.preview",
+  "build": {"frontendDist": "../src/ui"},
+  "app": {"windows": [], "withGlobalTauri": false, "security": {"capabilities": []}},
+  "bundle": {"active": false, "icon": ["icons/icon.png"]}
+}

@@ -1,0 +1,28 @@
+[Unit]
+Description=Netatmo Welcome Local media service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=netatmolocal
+Group=netatmolocal
+StateDirectory=netatmo-welcome-local
+StateDirectoryMode=0700
+WorkingDirectory=/var/lib/netatmo-welcome-local
+UMask=0077
+ExecStart=/opt/netatmo-welcome-local/go2rtc -config /var/lib/netatmo-welcome-local/go2rtc.yaml
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

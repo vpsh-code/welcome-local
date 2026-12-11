@@ -1,0 +1,5 @@
+bitflags_version=0.8.2
+bitflags_registry_sha256=1370e9fc2a6ae53aea8b7a5110edbd08836ed87c88736dfabccade1c2b44bff4
+deepfilternet_commit=7b14b895fe7fc42cab72b4a4c1e49c982bd6404b
+rust_version=1.100.1
+build_image_id=dac2e4657b59c7fd06ff487c902ce97cf616f6e4eb2db9a2e2198a410b6b9af9

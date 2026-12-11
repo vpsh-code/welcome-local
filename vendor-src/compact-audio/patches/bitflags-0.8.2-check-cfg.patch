@@ -1,0 +1,9 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -15,3 +15,6 @@
+ [features]
+ i128 = []
+ unstable = ["i128"]
++
++[lints.rust]
++unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rustbuild)'] }

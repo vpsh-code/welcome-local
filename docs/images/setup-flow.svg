@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 190" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
+  <rect width="900" height="190" rx="18" fill="#f5f5f7"/>
+  <g font-size="14" fill="#1d1d1f" text-anchor="middle">
+    <rect x="25" y="55" width="150" height="80" rx="12" fill="#fff" stroke="#d2d2d7"/><text x="100" y="88">1. Camera upside</text><text x="100" y="108">down, blinking green</text>
+    <rect x="195" y="55" width="150" height="80" rx="12" fill="#fff" stroke="#d2d2d7"/><text x="270" y="88">2. Pick your 2.4 GHz</text><text x="270" y="108">Wi-Fi, enter password</text>
+    <rect x="365" y="55" width="150" height="80" rx="12" fill="#fff" stroke="#d2d2d7"/><text x="440" y="88">3. Sent over</text><text x="440" y="108">Bluetooth</text>
+    <rect x="535" y="55" width="150" height="80" rx="12" fill="#fff" stroke="#d2d2d7"/><text x="610" y="88">4. Turn it upright,</text><text x="610" y="108">app finds it</text>
+    <rect x="705" y="55" width="170" height="80" rx="12" fill="#1d1d1f"/><text x="790" y="88" fill="#f5f5f7">5. Enter the PIN,</text><text x="790" y="108" fill="#f5f5f7">watch live video</text>
+  </g>
+  <g stroke="#1d1d1f" stroke-width="2"><path d="M175 95 H195"/><path d="M345 95 H365"/><path d="M515 95 H535"/><path d="M685 95 H705"/></g>
+  <text x="450" y="170" text-anchor="middle" font-size="13" fill="#6e6e73">Network cable instead of Wi-Fi? Skip steps 1 to 3: plug it in and it appears by itself.</text>
+</svg>

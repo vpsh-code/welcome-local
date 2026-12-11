@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bluetooth helper: a private Unix socket bridge between the app container and this computer's Bluetooth radio."""
+"""Foreground, user-owned, restricted Unix socket bridge for disposable-network acceptance."""
 import json
 import logging
 import os
@@ -10,7 +10,7 @@ import socket
 import subprocess
 import sys
 
-HERE = pathlib.Path(__file__).resolve().parent
+ROOT = pathlib.Path(__file__).resolve().parents[2]
 ADDRESS = re.compile(r'(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}')
 LOG = logging.getLogger("welcome.bluetooth")
 
@@ -20,7 +20,7 @@ def run(args, timeout=25):
 
 
 def safe_provision_error(stdout):
-    """Return only known, non-secret errors emitted by the camera setup module."""
+    """Return only known, non-secret errors emitted by wifi-provision.py."""
     allowed = {
         "Enter a valid camera Bluetooth address",
         "Wi-Fi name must be 1 to 32 bytes",
@@ -120,7 +120,7 @@ def dispatch(req):
     env = dict(os.environ, NETATMO_ADDRESS=address, NETATMO_SSID=ssid)
     try:
         result = subprocess.run(
-            [sys.executable, str(HERE / "camera-setup.py"),
+            [sys.executable, str(ROOT / "research/bluetooth/wifi-provision.py"),
              "--disposable-test-network", "--password-stdin"],
             input=password + "\n", text=True, capture_output=True, env=env, timeout=180)
     except subprocess.TimeoutExpired:

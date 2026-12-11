@@ -1,12 +1,26 @@
-# Welcome Local (preview)
+# Welcome Local
 
-Set up and watch a Netatmo Welcome camera **without the Netatmo cloud or app**. Everything runs on your own computer, in Docker. Unofficial: not affiliated with or endorsed by Netatmo.
+<img src="assets/welcome-icon.svg" width="72" align="right" alt="">
 
-**Status: early preview.** Read "What works" before you start.
+**Watch your Netatmo Welcome camera on your own computer. No account, no cloud, no phone app.**
+
+Unofficial and independent: not affiliated with or endorsed by Netatmo or Legrand. Early preview, tested on one camera model (Welcome, NSC01).
+
+## Why this exists
+
+![The camera talks to a vendor server before the phone app](docs/images/problem.svg)
+
+The Welcome camera is a good piece of hardware. Its official app reaches the camera through the vendor's servers and a VPN-style connection, so it depends on that route working. People on community forums describe streams that stop after a few hours, cameras shown as "unavailable", and integrations that fall back to the cloud route even though the camera sits on the same network ([Home Assistant](https://community.home-assistant.io/t/netatmo-integration-presence-camera-not-working/229528), [Home Assistant](https://community.home-assistant.io/t/is-there-a-problem-with-netatmo-in-the-latest-updates/317551), [Homey](https://community.homey.app/t/netatmo-camera-connection-unavailable/162865.md)). The vendor documents that [cloud features can be unavailable](https://support.legrand.com/hc/en-us/articles/33265526466322-What-to-do-if-our-servers-are-unavailable) during a server incident.
+
+None of that is anyone's fault. It is a design choice. This project makes a different one:
+
+![Welcome Local connects your computer straight to the camera](docs/images/solution.svg)
+
+The camera already speaks a local protocol (HomeKit, on your home network). Welcome Local uses it. Nothing leaves your home after the install.
 
 ## Try it
 
-**Mac** (Apple Silicon only):
+You need a Mac with Apple Silicon, or a Linux computer with Docker or Podman. Then:
 
 ```
 git clone https://github.com/vpsh-code/welcome-local
@@ -14,52 +28,107 @@ cd welcome-local
 ./install.sh
 ```
 
-The installer shows what it will do and asks first. It downloads the Welcome app (about 10 MB), checks its checksum, adds **Welcome** to your Applications folder and opens it in your browser. It runs only on your Mac. No Docker is needed. `./stop.sh` stops it and `./install.sh --uninstall` removes it. Your cameras are kept.
+The installer says what it will do and asks first. On a Mac it adds **Welcome** to your Applications folder and opens it in your browser. Press **+** to add a camera and follow the screen.
 
-**Linux:** install [Docker](https://docs.docker.com/get-docker/) or [Podman](https://podman.io/), then run `./install.sh`. It downloads the app image from `ghcr.io/vpsh-code/welcome-local:preview`. Without internet, put `welcome-local-image-*.tar.gz` in the folder instead.
+Something not working? Run `./doctor.sh`. It checks in plain words, and its output holds no keys, PINs or passwords, so it is safe to paste into a report.
 
-Add a camera with **+**, choose how it connects and follow the screen.
+## Adding a camera
 
-Prefer Docker Compose on Linux? `docker compose up -d`, then open <http://127.0.0.1:1987/>. For Wi-Fi setup over Bluetooth, start `python3 helper/bluetooth-helper.py "$XDG_RUNTIME_DIR/welcome-bluetooth"` and add `-f compose.yaml -f compose.bluetooth.yaml`.
+![The five steps of adding a camera over Wi-Fi](docs/images/setup-flow.svg)
 
-## Something not working?
+The Wi-Fi name and password go to the camera over an encrypted Bluetooth link. Use a network you are happy to give a camera. A camera that is already set up reconnects with one tap, even after it moves to another network. **Release** (on the camera card) tells the camera to forget this computer, so you can add it somewhere else without a factory reset.
 
-Run `./doctor.sh`. It checks, in plain words: the app's recent log, whether this computer sees your cameras, what the app itself found, and whether this computer can reach each camera (and why not). Its output has no keys, PINs or passwords, so it is safe to paste into a report. `./doctor.sh network` runs one check only (`log`, `network`, `app`, `blocker`).
+## How it works
+
+![Browser page, controller, media engine, Bluetooth helper, camera](docs/images/architecture.svg)
+
+| Part | What it does | Where |
+|---|---|---|
+| Browser page | The interface you see. Svelte, served on `127.0.0.1:1987` only. | `ui/` |
+| Controller | Setup, pairing, release, recovery, discovery. Rust. | `src/` |
+| Media engine | Speaks the camera's protocol and turns it into video for the browser. [go2rtc](https://github.com/AlexxIT/go2rtc) with small patches. | `patches/go2rtc/`, `scripts/build-go2rtc.sh` |
+| Enhanced audio | FFmpeg with the [DeepFilterNet](https://github.com/Rikorose/DeepFilterNet) noise filter. | `build/ffmpeg/`, `vendor-src/compact-audio/`, `scripts/build-df-plugin.sh` |
+| Bluetooth helper | Sends the Wi-Fi details to the camera. Python on Linux, Swift on a Mac. | `scripts/platform/`, `helper-macos/` |
+| Data folder | Camera keys, owner-only. Backed up before any removal. | your home folder |
+
+Rules the code follows: a camera is never forgotten before it has confirmed the unpairing; pairing is never called successful until video really plays; your Wi-Fi password and PIN are never logged. The longer version is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Commands
+
+Run these from the cloned folder.
+
+| Command | What it does |
+|---|---|
+| `./install.sh` | Shows a plan, asks, then installs and starts Welcome. |
+| `./install.sh --yes` | Same, without the question (for scripts). |
+| `./install.sh --uninstall` | Removes Welcome. Your cameras are kept. |
+| `./install.sh --help` | Prints the options. |
+| `./stop.sh` | Stops Welcome (and the Bluetooth helper). |
+| `./doctor.sh` | Runs every check below. |
+| `./doctor.sh log` | The app's recent log, secrets hidden. |
+| `./doctor.sh network` | Does this computer see the cameras? |
+| `./doctor.sh app` | What the app itself found, and each camera's state. |
+| `./doctor.sh bluetooth` | The Bluetooth helper's log (Mac). |
+| `./doctor.sh blocker` | Can this computer reach each camera, and if not, why (includes the Mac firewall). |
+
+The program inside also has a command line (`netatmo-local`), for tinkerers:
+
+| Command | What it does |
+|---|---|
+| `serve` | Starts the media service without a window. |
+| `gui` / `gui-link` | Starts the setup page / prints its private link. |
+| `init` | Creates a data folder (never replaces an existing one). |
+| `discover` | Lists cameras found on the network. |
+| `pair --name N --ip ADDR` | Pairs a camera. The PIN is asked for on the terminal, never as a flag. |
+| `repair` | Adds a missing enhanced stream without re-pairing. |
+| `status` | Lists configured cameras without showing their keys. |
+| `doctor` | Checks the config and the engine. |
+| `check-updates`, `versions` | Upstream release metadata / exact pinned versions. |
+| `apple-home-enable`, `apple-home-qr`, `apple-home-publish` | Experimental: share a camera with Apple Home. |
+| `--data-dir DIR` | Which data folder to use (any command). |
+
+Settings you can change with environment variables:
+
+| Variable | Meaning |
+|---|---|
+| `WELCOME_VERSION` | Which release the Mac installer downloads. |
+| `WELCOME_RELEASE_URL` | Where it downloads from (for a mirror). |
+| `WELCOME_IMAGE`, `WELCOME_NAME`, `WELCOME_VOLUME` | The Linux container image, container name and data volume. |
+| `WELCOME_ENGINE` | `docker` or `podman`. |
+
+Mac extras, in `~/.welcome-local/`: create an empty file `debug-bluetooth` for a detailed Bluetooth log, or `wifi-power-no-saving` to ask the camera for lower Wi-Fi latency on the next setup.
 
 ## What works
 
-| | Linux | macOS | Windows |
+| | Linux | Mac (Apple Silicon) | Windows |
 |---|---|---|---|
-| Camera on a network cable | tested | built, **not yet tested** | not available yet |
-| Wi-Fi setup over Bluetooth | tested | not available yet | not available yet |
-| Live view in the browser | tested | built, **not yet tested** | not available yet |
-| Enhanced (noise-reduced) audio | yes | **not in this version**, original audio only | not available yet |
+| Camera on a network cable | tested | tested | not yet |
+| Wi-Fi setup over Bluetooth | tested | tested | not yet |
+| Live video and sound in the browser | tested | tested | not yet |
+| Enhanced (noise-reduced) audio | tested | tested | not yet |
+| Camera on a different network from the computer | works with router rules ([see below](#cameras-on-another-network)) | same | not yet |
 
-On a Mac, macOS asks to let Welcome find devices on your network the first time. Allow it, or cameras cannot be found. The Mac app is an early preview: if something does not work, the exact screen is the useful report.
+No Intel Macs. Know a gap? That is the invitation below.
 
-Docker Desktop on a Mac does not work for Welcome. It cannot reach your network the way the camera needs. Use the native app (`./install.sh` does this by default).
+### Cameras on another network
 
-## How a camera is added
+The computer needs to reach the camera on **TCP 5001**, the camera needs to send video back on **UDP 8443**, and **mDNS (UDP 5353)** has to cross between the two networks so the camera can be found. A guest or "client isolation" setting blocks all three. The app says "Different networks" and lists these when it notices.
 
-- **Network cable:** plug the camera into your router and power it on. It appears by itself. Enter a name and the PIN printed on the camera.
-- **Wi-Fi (Linux only for now):** turn the camera upside down, pick your 2.4 GHz network, enter its password, then turn the camera right side up. The Wi-Fi password is sent to the camera over an encrypted Bluetooth link; use a dedicated password for your cameras if you are cautious.
-- **USB:** not available yet.
+## Help make it better
 
-A camera that is already set up on this computer reconnects with one tap, even after it moves to another network. A camera you have factory-reset gets a new identity and is added again with its PIN.
+Everything needed to build it is here: the controller, the page, the patches and pinned inputs for the engine, the audio filter sources, both Bluetooth helpers and the build scripts.
 
-## Privacy and safety
+```
+cargo test --locked                      # controller tests
+(cd ui && npm ci && npm run build)       # the page
+scripts/build-go2rtc.sh linux amd64 out  # the media engine, from the pinned commit + patches
+scripts/build-df-plugin.sh out.so        # the enhanced-audio filter
+```
 
-- No cloud, accounts or analytics. The app talks only to your camera and your browser.
-- The web page is on this computer only (`127.0.0.1`). The first browser that connects is trusted automatically; any other browser shows a short code that you approve from the first one.
-- Wi-Fi setup changes the camera's network settings, and adding a camera changes its HomeKit pairing. Do not use a camera you cannot afford to reset.
-- Keep Docker volumes private: they contain the camera pairing keys.
+The Mac build runs on GitHub's free Mac runners: **Actions, "macOS native build", Run workflow**. It builds everything, checks the audio filter really reduces noise, and can publish a release. `docs/` holds the feature list, known problems, regression table and an engineering history that records failed experiments, so nobody repeats them.
 
-## Not included
-
-The application image, the audio model and the source code are not in this repository. This repository contains only the installer, the Docker Compose files and the Linux Bluetooth helper. See `NOTICE.md`.
+Good places to start: entering a camera's address by hand, a Windows port, USB onboarding, and anything under "Known issues". Run `./doctor.sh` and paste it into your report.
 
 ## Licence and credits
 
-The files in this repository are available under **either the MIT licence or the Apache License 2.0, at your option** (`LICENSE-MIT`, `LICENSE-APACHE`). Anyone may use, modify and redistribute them.
-
-This project stands on go2rtc, FFmpeg, DeepFilterNet, libopus, Svelte and many Rust libraries. They are credited, with their licences and sources, in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+MIT or Apache-2.0, your choice, for the code in this repository. It builds on go2rtc, FFmpeg (LGPL), DeepFilterNet, libopus and Svelte. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [NOTICE.md](NOTICE.md). Security reports: [SECURITY.md](SECURITY.md).
