@@ -84,6 +84,17 @@ Paste what it prints into Frigate's `config.yml` and restart Frigate. 🔒 A sma
 
 ⏳ Frigate on a *different* machine needs a login on the stream. Not built yet.
 
+## 🧪 Try it without touching your router
+
+Want to see Wi-Fi setup work before you change anything at home? Use your phone as a throw-away network:
+
+1. 📱 Turn on your phone's **Personal Hotspot**. On an iPhone, switch on **Maximize Compatibility**: the camera only speaks 2.4 GHz.
+2. 💻 Join the hotspot from the computer you run Welcome on.
+3. 🔌 Put the camera in setup mode (unpaired and not on a cable), then add it as usual: **+** in the page, or `./pair.sh --wifi`.
+4. 🎉 It joins the hotspot, pairs, and plays.
+
+⚠️ This is a **test**, not a way to live: the video can lag, and a phone hotspot sleeps. When you are done, **Release** the camera (or `./pair.sh --release NAME`) and add it to your real network. If the computer has left the hotspot first, use **Remove anyway**: it only clears this computer's entry and never touches the camera.
+
 ## ✅ What works
 
 | | 🐧 Linux | 🍎 Apple Silicon |

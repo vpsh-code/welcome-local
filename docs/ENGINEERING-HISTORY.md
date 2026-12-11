@@ -772,3 +772,9 @@ file on standard input there. A forwarder that listened on the engine's own port
 restarts; it now uses its own port. Mac testing without a Mac: real macOS runners (free for public repos)
 run the tests, the helper self-test and the installer dry run; emulators (Darling, macOS in a VM) were
 rejected: they cannot give Bluetooth or a camera, and macOS may only run on Apple hardware.
+
+### Phone-hotspot test recipe (2026-12-11)
+The owner tested Bluetooth Wi-Fi setup from the Mac page onto an iPhone Personal Hotspot with Maximize
+Compatibility (2.4 GHz) instead of reconfiguring the router: it worked first time. Recorded as a safe way
+for anyone to try setup. Findings: forced removal is needed when the computer has left the camera's network
+(Release must reach the camera); video over a hotspot is expected to lag. Not covered: the terminal path.
