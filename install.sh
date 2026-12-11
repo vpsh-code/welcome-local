@@ -77,7 +77,20 @@ for _ in $(seq 1 40); do
   sleep 1
 done
 
-# 5. Open the browser with this computer's private link (never printed).
+# 5. Make sure the page is really reachable from this computer before saying so.
+if ! curl -fsS -m 3 -o /dev/null http://127.0.0.1:1987/ 2>/dev/null; then
+  docker rm -f "$name" >/dev/null 2>&1 || true
+  if [ "$os" != Linux ]; then
+    say "Welcome could not start on $os yet."
+    say "Docker Desktop and Podman run containers inside a hidden Linux machine, so the page and the camera"
+    say "connection do not reach this computer. A native $os version is needed; it is not available yet."
+  else
+    say "Welcome started but its page is not reachable at http://127.0.0.1:1987/. Run: $(basename "$engine") logs $name"
+  fi
+  exit 1
+fi
+
+# 6. Open the browser with this computer's private link (never printed).
 link=$(docker exec "$name" /opt/netatmo-welcome-local/netatmo-local --data-dir /var/lib/netatmo-welcome-local gui-link 2>/dev/null || true)
 [ -n "$link" ] || link="http://127.0.0.1:1987/"
 case "$os" in
@@ -86,6 +99,3 @@ case "$os" in
   *) xdg-open "$link" >/dev/null 2>&1 || say "Open http://127.0.0.1:1987/ in your browser." ;;
 esac
 say "Welcome is running. Run ./stop.sh to stop it."
-if [ "$os" != Linux ]; then
-  say "Docker Desktop needs 'host networking' enabled (Settings > Resources > Network) for the camera to be found."
-fi
