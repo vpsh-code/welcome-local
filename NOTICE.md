@@ -1,0 +1,7 @@
+# Notice
+
+This repository contains original scripts and configuration only: `install.sh`, `stop.sh`, the Docker Compose files and the Linux Bluetooth helper.
+
+It is an unofficial project. "Netatmo" and "Welcome" are trademarks of their owners and are used only to say which camera this works with.
+
+The separately provided app image bundles third-party software, including go2rtc (MIT), FFmpeg (LGPL build), libopus (BSD), the GNU C library (LGPL) and the DeepFilterNet audio model and plugin. Their licences and sources are theirs; the image is not distributed from this repository.

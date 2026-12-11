@@ -1,0 +1,11 @@
+# Adds Wi-Fi setup over Bluetooth (Linux only). Docker cannot reach the computer's Bluetooth
+# radio, so a small helper runs on the computer and the container asks it through a private
+# socket. Start it first:
+#   python3 scripts/platform/bluetooth-helper.py "$XDG_RUNTIME_DIR/welcome-bluetooth"
+# Optional: WELCOME_PROVISION_SSIDS="net1,net2" restricts which networks may be set up.
+services:
+  local:
+    group_add:
+      - "${WELCOME_GID:-1000}"          # your group id: `id -g`
+    volumes:
+      - ${XDG_RUNTIME_DIR:?needs a Linux desktop session}/welcome-bluetooth:/run/welcome-bluetooth:ro

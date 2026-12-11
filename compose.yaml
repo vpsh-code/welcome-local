@@ -1,0 +1,51 @@
+# docker compose up -d              network-cable setup (works on Linux, macOS, Windows)
+# docker compose -f compose.yaml -f compose.bluetooth.yaml up -d   adds Wi-Fi setup over
+#                                   Bluetooth on Linux (start the Bluetooth helper first)
+# Then open http://127.0.0.1:1987/. The named volume survives container replacement
+# and must not be removed casually.
+x-common: &common
+  image: ${NETATMO_IMAGE:-welcome-local:preview}
+  platform: ${NETATMO_PLATFORM:-linux/amd64}
+  network_mode: host
+  user: "65532:65532"
+  environment:
+    NETATMO_INSTALLATION: container
+  read_only: true
+  security_opt:
+    - no-new-privileges:true
+  cap_drop: [ALL]
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,nodev,size=64m
+  volumes:
+    - data:/var/lib/netatmo-welcome-local:rw
+  restart: unless-stopped
+  stop_grace_period: 20s
+
+services:
+  # Runs once before the app: a new Docker volume belongs to root, the app does not.
+  prepare:
+    image: ${NETATMO_IMAGE:-welcome-local:preview}
+    user: "0:0"
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - data:/var/lib/netatmo-welcome-local:rw
+    restart: "no"
+    command: [prepare]
+  local:
+    <<: *common
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    command: [gui]
+  apple:
+    <<: *common
+    profiles: [apple]
+    command: [apple]
+
+volumes:
+  data:
+    name: welcome-preview-data
