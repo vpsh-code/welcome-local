@@ -9,7 +9,7 @@
   <rect x="330" y="200" width="210" height="64" rx="12" fill="#fff" stroke="#d2d2d7"/><text x="435" y="228" text-anchor="middle" font-size="15" fill="#1d1d1f">Bluetooth helper</text><text x="435" y="248" text-anchor="middle" font-size="12" fill="#6e6e73">Python (Linux) / Swift (Mac)</text>
   <rect x="60" y="200" width="190" height="64" rx="12" fill="#fff" stroke="#d2d2d7"/><text x="155" y="228" text-anchor="middle" font-size="15" fill="#1d1d1f">Private data folder</text><text x="155" y="248" text-anchor="middle" font-size="12" fill="#6e6e73">camera keys, owner-only</text>
   <path d="M250 132 H330" stroke="#1d1d1f" stroke-width="2"/><path d="M540 132 H620" stroke="#1d1d1f" stroke-width="2"/><path d="M725 164 V200" stroke="#1d1d1f" stroke-width="2"/><path d="M435 164 V200" stroke="#1d1d1f" stroke-width="2"/><path d="M380 164 V182 H155 V200" fill="none" stroke="#b0b0b5" stroke-width="2"/>
-  <rect x="270" y="400" width="330" height="52" rx="12" fill="#fff" stroke="#d2d2d7"/><text x="435" y="424" text-anchor="middle" font-size="15" fill="#1d1d1f">Camera</text><text x="435" y="442" text-anchor="middle" font-size="12" fill="#6e6e73">Bluetooth, TCP 5001, video back on UDP 8443</text>
+  <rect x="255" y="392" width="360" height="66" rx="12" fill="#fff" stroke="#d2d2d7"/><text x="435" y="414" text-anchor="middle" font-size="15" fill="#1d1d1f">Camera</text><text x="435" y="432" text-anchor="middle" font-size="12" fill="#6e6e73">Bluetooth setup, TCP 5001</text><text x="435" y="448" text-anchor="middle" font-size="12" fill="#6e6e73">video back on UDP 8443</text>
   <path d="M725 264 V300 H520 V400" fill="none" stroke="#1d1d1f" stroke-width="2" stroke-dasharray="2 5"/>
   <path d="M435 264 V400" stroke="#1d1d1f" stroke-width="2" stroke-dasharray="2 5"/>
 </svg>
