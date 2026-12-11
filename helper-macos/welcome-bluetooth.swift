@@ -309,8 +309,11 @@ final class Session: NSObject, IOBluetoothRFCOMMChannelDelegate, IOBluetoothDevi
     }
 
     func join(ssid: String, password: String, networks: [CameraNetwork]) throws {
-        let security = networks.first(where: { $0.ssid == ssid })?.security ?? 0x84   // WPA2-AES unless the camera says otherwise
-        guard security == 0x84 else { throw HelperError("Choose a 2.4 GHz WPA2-Personal (AES) network") }
+        let seen = networks.first(where: { $0.ssid == ssid })
+        note("camera sees \(networks.count) network(s); chosen network \(seen == nil ? "NOT seen" : "seen, security 0x" + String(seen!.security, radix: 16))")
+        guard let seen else { throw HelperError("The camera cannot see that network. It needs 2.4 GHz and to be near the router.") }
+        let security = seen.security
+        guard security == 0x84 else { throw HelperError("Choose a 2.4 GHz WPA2-Personal (AES) network (the camera reports security 0x\(String(security, radix: 16)))") }
         let request = joinRequest(ssid: Array(ssid.utf8), password: Array(password.utf8), security: security)
         try send([0x00, 0x43, 0x00, 0x03, 0x00, 0x01] + request)
         log("join: request sent")
@@ -325,7 +328,8 @@ final class Session: NSObject, IOBluetoothRFCOMMChannelDelegate, IOBluetoothDevi
             let command = Int(a[6]) | Int(a[7]) << 8, length = Int(a[8]) | Int(a[9]) << 8
             guard command == 0x003f, length == 4, a.count == 14 else { throw HelperError("Unexpected join result") }
             let status = Int32(bitPattern: UInt32(a[10]) | UInt32(a[11]) << 8 | UInt32(a[12]) << 16 | UInt32(a[13]) << 24)
-            guard status == 0 else { throw HelperError("The camera could not join that network (check the password)") }
+            note("join answer code \(status)")
+            guard status == 0 else { throw HelperError("The camera refused that network (code \(status))") }
             log("join: associated; requesting an address")
             try transaction(4, le16(0x0034) + le16(4) + le32(30000))
             log("join: address assigned; checking the network")
