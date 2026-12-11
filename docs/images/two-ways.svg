@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
+  <rect width="900" height="400" rx="18" fill="#f5f5f7"/>
+  <text x="450" y="40" text-anchor="middle" font-size="22" font-weight="600" fill="#1d1d1f">Two ways to add a camera</text>
+  <!-- left card -->
+  <rect x="30" y="64" width="410" height="316" rx="16" fill="#fff" stroke="#d2d2d7"/>
+  <rect x="60" y="88" width="64" height="48" rx="8" fill="#1d1d1f"/><rect x="60" y="88" width="64" height="12" rx="6" fill="#1d1d1f"/>
+  <rect x="64" y="104" width="56" height="28" rx="4" fill="#f5f5f7"/><circle cx="68" cy="94" r="2" fill="#f5f5f7"/><circle cx="75" cy="94" r="2" fill="#f5f5f7"/><circle cx="82" cy="94" r="2" fill="#f5f5f7"/>
+  <text x="142" y="110" font-size="19" font-weight="600" fill="#1d1d1f">The web page</text>
+  <text x="142" y="130" font-size="13" fill="#6e6e73">Mac or Linux desktop</text>
+  <g font-size="15" fill="#1d1d1f">
+    <circle cx="70" cy="172" r="13" fill="#1d1d1f"/><text x="70" y="177" text-anchor="middle" font-size="13" fill="#f5f5f7">1</text><text x="96" y="177">Run ./install.sh</text>
+    <circle cx="70" cy="214" r="13" fill="#1d1d1f"/><text x="70" y="219" text-anchor="middle" font-size="13" fill="#f5f5f7">2</text><text x="96" y="219">Press + in the page</text>
+    <circle cx="70" cy="256" r="13" fill="#1d1d1f"/><text x="70" y="261" text-anchor="middle" font-size="13" fill="#f5f5f7">3</text><text x="96" y="261">Pick your Wi-Fi (Bluetooth)</text>
+    <circle cx="70" cy="298" r="13" fill="#1d1d1f"/><text x="70" y="303" text-anchor="middle" font-size="13" fill="#f5f5f7">4</text><text x="96" y="303">Type the PIN</text>
+    <circle cx="70" cy="340" r="13" fill="#1d1d1f"/><text x="70" y="345" text-anchor="middle" font-size="13" fill="#f5f5f7">5</text><text x="96" y="345">Watch</text>
+  </g>
+  <!-- right card -->
+  <rect x="460" y="64" width="410" height="316" rx="16" fill="#fff" stroke="#d2d2d7"/>
+  <rect x="490" y="88" width="64" height="48" rx="8" fill="#1d1d1f"/>
+  <path d="M502 104 l10 8 l-10 8" fill="none" stroke="#f5f5f7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="518" y="120" width="22" height="3" rx="1.5" fill="#f5f5f7"/>
+  <text x="572" y="110" font-size="19" font-weight="600" fill="#1d1d1f">The terminal</text>
+  <text x="572" y="130" font-size="13" fill="#6e6e73">Servers with no screen</text>
+  <g font-size="15" fill="#1d1d1f">
+    <circle cx="500" cy="172" r="13" fill="#1d1d1f"/><text x="500" y="177" text-anchor="middle" font-size="13" fill="#f5f5f7">1</text><text x="526" y="177">Run ./install.sh</text>
+    <circle cx="500" cy="214" r="13" fill="#1d1d1f"/><text x="500" y="219" text-anchor="middle" font-size="13" fill="#f5f5f7">2</text><text x="526" y="219">Run ./pair.sh --name door</text>
+    <circle cx="500" cy="256" r="13" fill="#1d1d1f"/><text x="500" y="261" text-anchor="middle" font-size="13" fill="#f5f5f7">3</text><text x="526" y="261">Type the PIN</text>
+    <circle cx="500" cy="298" r="13" fill="#1d1d1f"/><text x="500" y="303" text-anchor="middle" font-size="13" fill="#f5f5f7">4</text><text x="526" y="303">Paste the lines into Frigate</text>
+    <circle cx="500" cy="340" r="13" fill="#1d1d1f"/><text x="500" y="345" text-anchor="middle" font-size="13" fill="#f5f5f7">5</text><text x="526" y="345">Watch</text>
+  </g>
+</svg>

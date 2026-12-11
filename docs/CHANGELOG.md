@@ -5,3 +5,4 @@
 - `compose.frigate.yaml`: bridge-only forwarder so a Frigate container on the same machine can read the streams (hardware: running on a Frigate host, pairing pending).
 - `pair.sh` / `install.sh --pair`: pair from the terminal on a headless server and print the Frigate lines (discovery step verified on a Frigate host; PIN step pending hardware).
 - `pair.sh --import` / `--release`: terminal wrappers over the app's own import and authenticated-release endpoints (session token kept in a 0600 temp file, never printed). Verified on a Frigate host: auth path works (release of an unknown camera is refused with no change); a real import needs the camera's network announced to the machine (mDNS) and is pending hardware.
+- Public README rewritten: shorter, icon-led, two clear ways (web page / terminal), a new "two ways" picture, details folded away.
