@@ -6,7 +6,7 @@ Set up and watch a Netatmo Welcome camera **without the Netatmo cloud or app**. 
 
 ## Try it
 
-**Mac** (Apple Silicon or Intel):
+**Mac** (Apple Silicon only):
 
 ```
 git clone https://github.com/vpsh-code/welcome-local
