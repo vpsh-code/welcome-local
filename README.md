@@ -18,7 +18,7 @@ Set up and watch a Netatmo Welcome camera **without the Netatmo cloud or app**. 
 
 `./stop.sh` stops everything. Your cameras are kept in a Docker volume, so running `./install.sh` again brings them back.
 
-Prefer Docker Compose? `docker compose up -d`, then open <http://127.0.0.1:1987/>. For Wi-Fi setup over Bluetooth on Linux, start `python3 scripts/platform/bluetooth-helper.py "$XDG_RUNTIME_DIR/welcome-bluetooth"` and add `-f compose.yaml -f compose.bluetooth.yaml`.
+Prefer Docker Compose? `docker compose up -d`, then open <http://127.0.0.1:1987/>. For Wi-Fi setup over Bluetooth on Linux, start `python3 helper/bluetooth-helper.py "$XDG_RUNTIME_DIR/welcome-bluetooth"` and add `-f compose.yaml -f compose.bluetooth.yaml`.
 
 ## What works
 
@@ -51,4 +51,8 @@ A camera that is already set up on this computer reconnects with one tap, even a
 
 The application image, the audio model and the source code are not in this repository. This repository contains only the installer, the Docker Compose files and the Linux Bluetooth helper. See `NOTICE.md`.
 
-Licence: MIT for the files in this repository.
+## Licence and credits
+
+The files in this repository are available under **either the MIT licence or the Apache License 2.0, at your option** (`LICENSE-MIT`, `LICENSE-APACHE`). Anyone may use, modify and redistribute them.
+
+This project stands on go2rtc, FFmpeg, DeepFilterNet, libopus, Svelte and many Rust libraries. They are credited, with their licences and sources, in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

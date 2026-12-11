@@ -41,7 +41,7 @@ import socket, sys
 s = socket.socket(socket.AF_UNIX); s.settimeout(1); s.connect(sys.argv[1])
 PY
   then
-    nohup python3 scripts/platform/bluetooth-helper.py "$runtime" >"$state/helper.log" 2>&1 &
+    nohup python3 helper/bluetooth-helper.py "$runtime" >"$state/helper.log" 2>&1 &
     echo $! >"$state/helper.pid"
     sleep 1
   fi
