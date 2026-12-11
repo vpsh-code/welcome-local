@@ -84,6 +84,10 @@ if ! curl -fsS -m 3 -o /dev/null http://127.0.0.1:1987/ 2>/dev/null; then
     say "Welcome could not start on $os yet."
     say "Docker Desktop and Podman run containers inside a hidden Linux machine, so the page and the camera"
     say "connection do not reach this computer. A native $os version is needed; it is not available yet."
+    case "$(basename "$engine")" in
+      docker) say "You can try Docker Desktop 4.34 or newer: Settings > Resources > Network > Enable host networking, restart Docker, run ./install.sh again." ;;
+      podman) say "Podman has no setting that fixes this." ;;
+    esac
   else
     say "Welcome started but its page is not reachable at http://127.0.0.1:1987/. Run: $(basename "$engine") logs $name"
   fi
